@@ -1,0 +1,100 @@
+# LAN Co-op Playground (P1–P2) Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. If your tool has no such skills, follow `AGENTS.md`; it is complete on its own. **`AGENTS.md` wins over any skill:** one task per session, and progress goes in `PROGRESS.md`.
+
+**Goal:** A physics playground that 2–4 people play in their browsers over a LAN, built to answer two questions: does it hold up over LAN (T-LAN), and is the physics fun with no goal (T-Toy)?
+
+**Architecture:** A pure integer simulation in `src/shared/` is the only game. A Node host runs it at 60 ticks per second; browser pages send key states and draw what the host sends. A local test page runs the same simulation on one computer.
+
+**Tech Stack:** Node 20.11+, ES modules, `node:test`, package `ws` (only dependency), 2D canvas, no build step, no physics library.
+
+**Spec:** `docs/SPEC.md` (engineering contract) and `docs/DESIGN.md` (approved design). Read both through the task card.
+
+## Global Constraints
+
+| Constraint | Value |
+|---|---|
+| Node | 20.11 or newer |
+| Dependencies | `ws` only; no dev dependencies |
+| Units | integers only; 100 = one character; 60 ticks per second |
+| Constants | only from `src/shared/constants.js` (locked) |
+| `src/shared/` | no clocks, randomness, timers, DOM or Node imports |
+| Controls | left, right, jump; R resets |
+| Characters | identical; level minimum 2, maximum 4; no group jump; no switching |
+| Design | no coded tricks; stacking is never required; no art, sound, menus, scores |
+| Size | files under 200 lines |
+| Out of scope | key, door, pits, falls, level goal (P3); computer helper (P4); rope and no-touch rules |
+
+## Review Focus
+
+| # | Input or failure the design implies but does not spell out | Expected behaviour | Locked tests in |
+|---|---|---|---|
+| 1 | A jump tap that starts and ends between two host ticks or frames | the jump happens | T06, T07, T19, T21, T22 |
+| 2 | Window loses focus, tab hidden, or player disconnects with a key held | no character keeps walking | T07, T19, T22 |
+| 3 | 144 Hz screen, or a multi-second freeze | same speed; no catch-up burst | T06, T07, T21 |
+| 4 | Broken, oversized, binary or hostile message; path attack | host keeps running; nothing private served | T18, T20, T21 |
+| 5 | Leave, join or fifth player while stacked or riding | natural fall; no overlap or crash | T02, T17, T19, T23 |
+
+Not testable here (John, T-LAN): guest or school Wi-Fi isolation, firewall prompt, real network delay.
+
+## File structure
+
+| File | Job | Task |
+|---|---|---|
+| `src/shared/constants.js` | tunable numbers (locked) | given |
+| `src/shared/geom.js` | rectangle questions | T01 |
+| `src/shared/level.js` | check and load levels | T02 |
+| `src/shared/sim.js` | public door to the physics; tick order | T02–T16 |
+| `src/shared/world.js` *(suggested)* | what is fixed, blocked, below, supporting | T03– |
+| `src/shared/motion.js` *(suggested)* | gravity, jump, vertical motion, lifting | T03, T05, T10, T16 |
+| `src/shared/push.js`, `carry.js` *(suggested)* | walking, push group, riders | T04, T08–T12 |
+| `src/shared/platforms.js` *(suggested)* | plates and platforms | T13–T15 |
+| `src/shared/input.js`, `stepper.js` | tap-safe input; fixed tick rate | T06 |
+| `src/client/keyboard.js`, `render.js`, `local-app.js` | local page | T06, T07 |
+| `src/server/protocol.js`, `session.js`, `static.js`, `lan-urls.js` | host logic without sockets | T18–T20 |
+| `src/server/game-server.js`, `server.js` | sockets, clock, `npm start` | T21 |
+| `src/client/net.js`, `lan-app.js` | player page | T22 |
+| `public/*.html`, `levels/playground.json` | ready-made | given |
+
+## Tasks (do in order)
+
+| Card | Title | John checks |
+|---|---|---|
+| [T00](../tasks/T00.md) | Check the kit and start git |  |
+| [T01](../tasks/T01.md) | Rectangle helpers |  |
+| [T02](../tasks/T02.md) | Level loading and world creation |  |
+| [T03](../tasks/T03.md) | Gravity and landing |  |
+| [T04](../tasks/T04.md) | Walking and walls |  |
+| [T05](../tasks/T05.md) | Jumping |  |
+| [T06](../tasks/T06.md) | Input latch, stepper, keyboard |  |
+| [T07](../tasks/T07.md) | Drawing and the local test page | PLAYABLE-1 |
+| [T08](../tasks/T08.md) | Characters and boxes are solid |  |
+| [T09](../tasks/T09.md) | Carrying riders |  |
+| [T10](../tasks/T10.md) | Lifting with your head | PLAYABLE-2 |
+| [T11](../tasks/T11.md) | Push one light thing |  |
+| [T12](../tasks/T12.md) | Push strength adds up | PLAYABLE-3 |
+| [T13](../tasks/T13.md) | Floor plates |  |
+| [T14](../tasks/T14.md) | Moving platforms |  |
+| [T15](../tasks/T15.md) | Platforms carry riders | PLAYABLE-4 |
+| [T16](../tasks/T16.md) | Jump forgiveness |  |
+| [T17](../tasks/T17.md) | Playground stress and feel | PLAYABLE-5 (GATE P1) |
+| [T18](../tasks/T18.md) | Message checking |  |
+| [T19](../tasks/T19.md) | Players and characters |  |
+| [T20](../tasks/T20.md) | Static files and LAN addresses |  |
+| [T21](../tasks/T21.md) | The host server and npm start |  |
+| [T22](../tasks/T22.md) | The LAN player page | PLAYABLE-6 |
+| [T23](../tasks/T23.md) | Four-player soak and LAN readiness | GATE P2 (T-LAN, T-Toy) |
+
+## Gates
+
+| Gate | After | Rule |
+|---|---|---|
+| P1 | T17 | John approves the feel. **No T18 before this** |
+| P2 | T23 | T-LAN and T-Toy both GO (`docs/PLAYTEST.md`). **No level or helper work before this** |
+
+## Later stages (not part of this handoff)
+
+| Stage | Content | Needs |
+|---|---|---|
+| P3 | first level: key, door, falls, reset | P2 gates; layout designed from what T-Toy players did |
+| P4 | computer helper (`bot.js`) | T-Level GO; habits revised from observed helping |

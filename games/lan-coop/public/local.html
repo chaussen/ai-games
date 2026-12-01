@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Playground — one computer</title>
+  <style>
+    html, body { margin: 0; background: #1b1d23; color: #e8e8e8; font: 14px system-ui, sans-serif; }
+    main { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; }
+    canvas { width: min(100vw - 16px, (100vh - 60px) * 16 / 9); height: auto; background: #f4f1ea; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div id="hud">Character 1: A D W &nbsp;·&nbsp; Character 2: ← → ↑ &nbsp;·&nbsp; R: reset</div>
+  </main>
+  <script type="module">
+    import { startLocal } from '/src/client/local-app.js';
+    const hud = document.getElementById('hud');
+    try {
+      const levelData = await (await fetch('/levels/playground.json')).json();
+      startLocal({ window, canvas: document.getElementById('game'), levelData });
+    } catch (error) {
+      hud.textContent = `Could not start: ${error.message}`;
+      throw error;
+    }
+  </script>
+</body>
+</html>

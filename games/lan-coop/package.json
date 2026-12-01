@@ -1,0 +1,16 @@
+{
+  "name": "lan-coop-playground",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "doctor": "node tools/check.mjs --doctor",
+    "check": "node tools/check.mjs",
+    "stress": "node tools/check.mjs --stress",
+    "serve": "node tools/serve.mjs",
+    "start": "node src/server/server.js",
+    "seal": "node tools/seal.mjs"
+  },
+  "dependencies": { "ws": "^8.18.0" }
+}

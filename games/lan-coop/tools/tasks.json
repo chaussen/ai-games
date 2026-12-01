@@ -1,0 +1,269 @@
+[
+  {
+    "id": "T00",
+    "title": "Check the kit and start git",
+    "tests": [],
+    "files": [],
+    "checkpoint": null
+  },
+  {
+    "id": "T01",
+    "title": "Rectangle helpers",
+    "tests": [
+      "test/locked/t01_geom.test.js"
+    ],
+    "files": [
+      "src/shared/geom.js"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T02",
+    "title": "Level loading and world creation",
+    "tests": [
+      "test/locked/t02_world.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T03",
+    "title": "Gravity and landing",
+    "tests": [
+      "test/locked/t03_gravity.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T04",
+    "title": "Walking and walls",
+    "tests": [
+      "test/locked/t04_walk.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T05",
+    "title": "Jumping",
+    "tests": [
+      "test/locked/t05_jump.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T06",
+    "title": "Input latch, stepper, keyboard",
+    "tests": [
+      "test/locked/t06_input_timing.test.js"
+    ],
+    "files": [
+      "src/shared/input.js",
+      "src/shared/stepper.js",
+      "src/client/keyboard.js"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T07",
+    "title": "Drawing and the local test page",
+    "tests": [
+      "test/locked/t07_local_app.test.js"
+    ],
+    "files": [
+      "src/client/",
+      "public/local.html"
+    ],
+    "checkpoint": "PLAYABLE-1"
+  },
+  {
+    "id": "T08",
+    "title": "Characters and boxes are solid",
+    "tests": [
+      "test/locked/t08_solid_bodies.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T09",
+    "title": "Carrying riders",
+    "tests": [
+      "test/locked/t09_carry.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T10",
+    "title": "Lifting with your head",
+    "tests": [
+      "test/locked/t10_lift.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": "PLAYABLE-2"
+  },
+  {
+    "id": "T11",
+    "title": "Push one light thing",
+    "tests": [
+      "test/locked/t11_push_one.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T12",
+    "title": "Push strength adds up",
+    "tests": [
+      "test/locked/t12_push_strength.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": "PLAYABLE-3"
+  },
+  {
+    "id": "T13",
+    "title": "Floor plates",
+    "tests": [
+      "test/locked/t13_plates.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T14",
+    "title": "Moving platforms",
+    "tests": [
+      "test/locked/t14_platforms.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T15",
+    "title": "Platforms carry riders",
+    "tests": [
+      "test/locked/t15_riders.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": "PLAYABLE-4"
+  },
+  {
+    "id": "T16",
+    "title": "Jump forgiveness",
+    "tests": [
+      "test/locked/t16_jump_forgiveness.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T17",
+    "title": "Playground stress and feel",
+    "tests": [
+      "test/locked/t17_playground.test.js"
+    ],
+    "files": [
+      "src/shared/",
+      "levels/playground.json"
+    ],
+    "checkpoint": "PLAYABLE-5 (GATE P1)"
+  },
+  {
+    "id": "T18",
+    "title": "Message checking",
+    "tests": [
+      "test/locked/t18_protocol.test.js"
+    ],
+    "files": [
+      "src/server/protocol.js"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T19",
+    "title": "Players and characters",
+    "tests": [
+      "test/locked/t19_session.test.js"
+    ],
+    "files": [
+      "src/server/session.js"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T20",
+    "title": "Static files and LAN addresses",
+    "tests": [
+      "test/locked/t20_static.test.js"
+    ],
+    "files": [
+      "src/server/static.js",
+      "src/server/lan-urls.js"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T21",
+    "title": "The host server and npm start",
+    "tests": [
+      "test/locked/t21_server.test.js"
+    ],
+    "files": [
+      "src/server/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T22",
+    "title": "The LAN player page",
+    "tests": [
+      "test/locked/t22_lan_client.test.js"
+    ],
+    "files": [
+      "src/client/",
+      "public/index.html"
+    ],
+    "checkpoint": "PLAYABLE-6"
+  },
+  {
+    "id": "T23",
+    "title": "Four-player soak and LAN readiness",
+    "tests": [
+      "test/locked/t23_soak.test.js"
+    ],
+    "files": [
+      "src/server/",
+      "src/client/"
+    ],
+    "checkpoint": "GATE P2 (T-LAN, T-Toy)"
+  }
+]

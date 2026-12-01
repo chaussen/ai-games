@@ -1,0 +1,30 @@
+# Progress
+
+Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** column.
+
+| Task | Title | Status | Notes | Playtest (John) |
+|---|---|---|---|---|
+| T00 | Check the kit and start git | todo | | |
+| T01 | Rectangle helpers | todo | | |
+| T02 | Level loading and world creation | todo | | |
+| T03 | Gravity and landing | todo | | |
+| T04 | Walking and walls | todo | | |
+| T05 | Jumping | todo | | |
+| T06 | Input latch, stepper, keyboard | todo | | |
+| T07 | Drawing and the local test page | todo | | PLAYABLE-1: |
+| T08 | Characters and boxes are solid | todo | | |
+| T09 | Carrying riders | todo | | |
+| T10 | Lifting with your head | todo | | PLAYABLE-2: |
+| T11 | Push one light thing | todo | | |
+| T12 | Push strength adds up | todo | | PLAYABLE-3: |
+| T13 | Floor plates | todo | | |
+| T14 | Moving platforms | todo | | |
+| T15 | Platforms carry riders | todo | | PLAYABLE-4: |
+| T16 | Jump forgiveness | todo | | |
+| T17 | Playground stress and feel | todo | | PLAYABLE-5, **GATE P1**: |
+| T18 | Message checking | todo | | |
+| T19 | Players and characters | todo | | |
+| T20 | Static files and LAN addresses | todo | | |
+| T21 | The host server and npm start | todo | | |
+| T22 | The LAN player page | todo | | PLAYABLE-6: |
+| T23 | Four-player soak and LAN readiness | todo | | **GATE P2 (T-LAN, T-Toy)**: |

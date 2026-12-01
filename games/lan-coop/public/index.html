@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Playground</title>
+  <style>
+    html, body { margin: 0; background: #1b1d23; color: #e8e8e8; font: 14px system-ui, sans-serif; }
+    main { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; }
+    canvas { width: min(100vw - 16px, (100vh - 60px) * 16 / 9); height: auto; background: #f4f1ea; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div id="hud">Loading…</div>
+    <div>Move: A D or ← → &nbsp;·&nbsp; Jump: W, ↑ or Space &nbsp;·&nbsp; R: reset for everyone</div>
+  </main>
+  <script type="module">
+    import { startLan } from '/src/client/lan-app.js';
+    const hud = document.getElementById('hud');
+    try {
+      startLan({ window, canvas: document.getElementById('game'), hud, WebSocketImpl: WebSocket, url: `ws://${location.host}/ws` });
+    } catch (error) {
+      hud.textContent = `Could not start: ${error.message}`;
+      throw error;
+    }
+  </script>
+</body>
+</html>

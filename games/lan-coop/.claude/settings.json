@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run check *)",
+      "Bash(npm run stress *)",
+      "Bash(npm run doctor)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Edit(/test/locked/**)",
+      "Edit(/test/MANIFEST.sha256)",
+      "Edit(/tools/**)",
+      "Edit(/src/shared/constants.js)",
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/docs/SPEC.md)",
+      "Edit(/docs/DESIGN.md)",
+      "Edit(/docs/TEST-GUIDE.md)",
+      "Edit(/.claude/**)",
+      "Bash(npm run seal *)"
+    ]
+  }
+}
