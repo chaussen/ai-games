@@ -5,7 +5,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | Task | Title | Status | Notes | Playtest (John) |
 |---|---|---|---|---|
 | T00 | Check the kit and start git | done | doctor PASS; kit committed in the ai-games repo, tag `kit`; saw T01 fail as expected | |
-| T01 | Rectangle helpers | todo | | |
+| T01 | Rectangle helpers | done | geom.js: overlaps/overlapX/overlapY/isOnTopOf/isDirectlyAhead; symmetry hardening in test/extra | |
 | T02 | Level loading and world creation | todo | | |
 | T03 | Gravity and landing | todo | | |
 | T04 | Walking and walls | todo | | |
