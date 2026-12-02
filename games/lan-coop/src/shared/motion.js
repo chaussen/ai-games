@@ -16,8 +16,15 @@ function edgeRects(level) {
 }
 
 /** Fixed things a body must never enter: solids, platforms and the world edges. */
-function fixedThings(world) {
+export function fixedThings(world) {
   return [...world.level.solids, ...world.platforms, ...edgeRects(world.level)];
+}
+
+/** "Is moving this body by dx,dy (one unit) blocked by a fixed thing only?" (T04 walking.) */
+export function moveBlockedFixed(world, body, dx, dy) {
+  const r = { x: body.x + dx, y: body.y + dy, w: body.w, h: body.h };
+  for (const f of fixedThings(world)) if (hit(r, f)) return true;
+  return false;
 }
 
 /** "Is moving this body by dx,dy (one unit) blocked?" Blocked = would overlap a fixed thing or any body. */

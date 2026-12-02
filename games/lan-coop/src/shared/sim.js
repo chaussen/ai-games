@@ -68,12 +68,14 @@ function defaultIds(level) {
 }
 
 import { recomputeGrounded, verticalStep } from './motion.js';
+import { walkStep } from './walk.js';
 
 /** Advance the world by exactly one tick. Changes `world` and returns it. */
 export function step(world, inputs = {}) {
   world.tick += 1;
   recomputeGrounded(world);
   verticalStep(world);
+  walkStep(world, inputs);
   recomputeGrounded(world);
   return world;
 }
