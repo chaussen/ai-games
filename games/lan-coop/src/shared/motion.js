@@ -2,6 +2,7 @@
 
 import { GRAVITY, MAX_FALL } from './constants.js';
 import { isOnTopOf } from './geom.js';
+import { liftChain } from './carry.js';
 
 /** The four world edges as fixed rectangles just outside the play area. */
 function edgeRects(level) {
@@ -81,15 +82,33 @@ function growGravity(body) {
 /** Move one body vertically by |vy| single units; blocked -> stop and vy = 0. */
 function moveVertical(world, body) {
   if (body.vy === 0) return;
-  const step = body.vy > 0 ? 1 : -1;
-  const units = body.vy > 0 ? body.vy : -body.vy;
-  for (let moved = 0; moved < units; moved++) {
-    if (moveBlocked(world, body, 0, step, null)) {
+  if (body.vy < 0) return riseWithChain(world, body);
+  for (let moved = 0; moved < body.vy; moved++) {
+    if (moveBlocked(world, body, 0, 1, null)) {
       body.vy = 0;
       return;
     }
-    body.y += step;
+    body.y += 1;
   }
+}
+
+/** A rising body lifts its whole chain: check all members first; if any is blocked above, move none. */
+function riseWithChain(world, body) {
+  const units = -body.vy;
+  for (let moved = 0; moved < units; moved++) {
+    const chain = liftChain(world, [body]);
+    if (chainBlockedUp(world, chain)) {
+      body.vy = 0;
+      return;
+    }
+    for (const m of chain) m.y -= 1;
+  }
+}
+
+/** Would any chain member hit a fixed thing moving up? */
+function chainBlockedUp(world, chain) {
+  for (const m of chain) if (moveBlockedFixed(world, m, 0, -1)) return true;
+  return false;
 }
 
 /** Order bodies from lowest to highest (largest y+h first), then id list order. */

@@ -35,6 +35,21 @@ function ridersOf(world, base) {
   return list;
 }
 
+/** Every body resting directly or indirectly on the roots (the lift chain). Any weight. */
+export function liftChain(world, roots) {
+  const members = [...roots];
+  const seen = new Set(roots.map((r) => r.id));
+  for (let i = 0; i < members.length; i++) {
+    for (const b of [...world.chars, ...world.boxes]) {
+      if (!seen.has(b.id) && isOnTopOf(b, members[i])) {
+        seen.add(b.id);
+        members.push(b);
+      }
+    }
+  }
+  return members;
+}
+
 /** Move `base` by d in x, carrying its whole rider chain front-first. A blocked rider stays, and so do riders above it. */
 export function carryMove(world, base, d) {
   if (moveBlocked(world, base, d, 0, null)) return false;
