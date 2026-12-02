@@ -11,7 +11,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T04 | Walking and walls | done | walk.js: WALK_SPEED rounds of 1 unit in id order, direction from inputs (only true counts, both/neither=stand), fixed-only blocking via moveBlockedFixed; edges as walls; no step-up. stress FUZZ_SEEDS=200 PASS | |
 | T05 | Jumping | done | jump.js: new press while grounded sets vy=-JUMP_SPEED after gravity, before move; jumpWasDown remembered each tick. motion split into beginVertical(grow)+moveInOrder(|vy| single units). hardening tap-jump in test/extra | |
 | T06 | Input latch, stepper, keyboard | done | input.js latch(held+ever), stepper.js accumulator(clamp/drop), keyboard.js held-code set + one latch per name. hardening 10k random events model-match in test/extra | |
-| T07 | Drawing and the local test page | todo | | PLAYABLE-1: |
+| T07 | Drawing and the local test page | done | render.js §8 order+scale+colours+YOU mark; local-app.js frame loop (first frame starts clock, take() only inside ticks), listeners/reset/stop. hardening focus-loss in test/extra | PLAYABLE-1: reached — open npm run serve, http://localhost:8000/local.html |
 | T08 | Characters and boxes are solid | todo | | |
 | T09 | Carrying riders | todo | | |
 | T10 | Lifting with your head | todo | | PLAYABLE-2: |
