@@ -1,7 +1,7 @@
 // Walking left and right against fixed things. Task T04. Contract: docs/SPEC.md section 6.5 (row T04).
 
 import { WALK_SPEED } from './constants.js';
-import { moveBlockedFixed } from './motion.js';
+import { moveBlocked } from './motion.js';
 
 /** Direction a character walks this tick: 1 right, -1 left, or 0 for none. Only the value true counts. */
 export function walkDir(input) {
@@ -28,7 +28,7 @@ export function walkStep(world, inputs) {
   const moving = walkers(world, inputs);
   for (let round = 0; round < WALK_SPEED; round++) {
     for (const m of moving) {
-      if (!moveBlockedFixed(world, m.body, m.d, 0)) m.body.x += m.d;
+      if (!moveBlocked(world, m.body, m.d, 0, null)) m.body.x += m.d;
     }
   }
 }
