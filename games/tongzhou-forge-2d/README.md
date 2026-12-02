@@ -4,9 +4,12 @@
 > decision FG-D019). The 3D game stays as it is (tag `forge-3d-2026-11-19`). Never import from it or
 > any other game; this folder holds copies.
 
-> **2026-11-22: upgrade planned, docs only.** After John's first playtest the isles, puzzle rules and cliffs are being redesigned:
-> start at [`docs/upgrade/UPGRADE.md`](docs/upgrade/UPGRADE.md). **One Stroke (`?art=cut`) is obsolete**: it still loads, but it is
-> frozen and no longer tested ([`docs/upgrade/OBSOLETE-ONE-STROKE.md`](docs/upgrade/OBSOLETE-ONE-STROKE.md)). The text below describes the game as it is today.
+> **2026-11-25: the upgrade's rules are in (phase 1).** After John's first playtest the isles, puzzle rules and cliffs are being redesigned:
+> start at [`docs/upgrade/UPGRADE.md`](docs/upgrade/UPGRADE.md). Elements now act only when **delivered** (thrown, set down, or the GRAB verb);
+> inert stones no longer carry you up; sheer cliffs `C` have sockets and builds; loose clouds are gone (云 lifts, 风 gusts). The 23 isles are still the
+> old ones, minimally patched; phase 3 re-lays them. **One Stroke (`?art=cut`) is obsolete**: it still loads, but it is
+> frozen and no longer tested ([`docs/upgrade/OBSOLETE-ONE-STROKE.md`](docs/upgrade/OBSOLETE-ONE-STROKE.md)). Where the text below says a wall melts when a
+> stone is "near", read "delivered" (see Controls).
 
 **This is the Tongzhou core** (Conjure and the crew, two looks). How it relates to the other Tongzhou folders:
 [`../TONGZHOU.md`](../TONGZHOU.md). To start it for a room of phones: `board-2d` ([`../board/README.md`](../board/README.md)).
@@ -14,7 +17,7 @@
 **Where a piece sits decides what it means**, now on the page: 日 set beside 月 on its left makes 明;
 月 left of 日 makes nothing. 日 resting on 木 makes 杲 (sunrise); 木 on 日 makes 杳 (dusk). The isles are
 seen from the side, so beside is touching left-right and on top is resting on top, and 轻功 chains
-upward off walls, stones, gems and clouds.
+upward off walls, stones and gems.
 
 **Status (2026-11-19):** greybox, one player, two isles, playable on a phone. It is built to answer gate
 P2 (`docs/GREYBOX.md` §6). Start with **`docs/GREYBOX.md`**: every earlier finding and what this
@@ -57,7 +60,7 @@ thorns (火 burns them). ☰ → Isle lists all 21 and marks the ones you have w
 
 **Conjure: write a character (2026-11-21):** tap **书 shū WRITE** (laptop: **C**), write a character with your
 finger, tap the guess, and its stone is in your hands. The pad reads your writing on the device against every
-character in the game; an isle lets you write the characters lying on it (never its goal). Ink: 2 drops, one back
+character in the game; you can write any character in the game on any isle (never the isle's goal; knob `CONJURE.open`). Ink: 2 drops, one back
 every 15 s; you keep two written stones (a third fades your oldest). One player for now; the sim gives each of four
 players their own ink and colour. Plan, decisions, knobs and hand-off: **`docs/CONJURE.md`**.
 
@@ -107,23 +110,29 @@ is 轻功 (a leap); **拿 GRAB** picks up a stone, **书 WRITE** opens the writi
 **旁 BESIDE** (facing a stone at your level: yours goes on your side of it), **上 ON TOP** (standing on
 a stone, or in the air above one), **扔 THROW** (while walking), **放 SET DOWN** (standing still),
 **落 DROP** (in the air), **献 OFFER** (at the pavilion with the character it wants). Lean on a stone to
-push it. ☰: restart, isle, play profile (relaxed / standard / strict), pinyin on stones, sound, voice.
+push it. **Facing a wall that your stone answers** (within its reach: 1.3 cells, 2.6 for 炎 焚 淋 明 昌 杲 雨), GRAB names the act instead:
+**泼 pō POUR** (水 沐 淋 雨 on flames), **点 diǎn LIGHT** (火 炎 焚 赤 灶 on thorns, gates, bars, boulders), **照 zhào SHINE** (日 月 明 昌 on shade),
+**砍 kǎn CHOP** (金 on a gate). The stone is spent (a spring grows it back; the isle's goal stone is never spent). Throwing or setting the stone so it
+lands in reach does the same. **Carrying or leaving a stone near a wall does nothing.** Only 木 林 森 土 田 山 人 从 众 石 hold you above ground level: 口 十 日 and the rest
+slide you off. 木 林 森 / 土 田 / 山 set down at the foot of a sheer cliff grow a trunk / ramp / peak; 云 set down and stood on lifts you; 风 makes an updraft. ☰: restart, isle, play profile (relaxed / standard / strict), pinyin on stones, sound, voice.
 
 Laptop: ← → walk, Space / ↑ jump, X grab, C write (draw with the mouse; Enter takes the first guess), R restart, N / P isle, Esc menu.
 
 轻功: one leap per charge. The ground gives a charge; touching something new in the air (a wall
-face, the side of a stone, a gem, a cloud) gives another. Push into a wall to leap up it; anything
+face, the side of a stone, a gem) gives another. A sheer cliff face `C` gives none. Push into a wall to leap up it; anything
 else kicks you off it. Carrying a stone you get one leap.
 
 ## Run tests
 
 ```sh
-node sim-test.mjs        # rules, 轻功, forging, elements and walls, two scripted wins per isle (42; pure node)
+node sim-test.mjs        # rules, 轻功, forging, elements and walls, two scripted wins per isle, and upgrade-test.mjs's rule checks (pure node)
+node upgrade-test.mjs    # the upgrade's rules alone: deliveries, reactions, counters, bearing, cliffs, lifts, crew (pure node)
 node write-test.mjs      # the pad's recogniser on its stroke data (synthetic: not real handwriting)
 node write-isle-test.mjs # real server on 3487: both writing isles in all three looks, written by real touches
 node smoke-test.mjs      # real server on port 3481: what a phone may fetch, font coverage
 node crew-test.mjs       # real server on 3489, WebSocket phones: join, bodies, writes, isle/knock, full crew, reconnect
 node crew-check-test.mjs # real server on 3490 + crew-check.py: four headless phones in one crew, real touches, the board
+node levels-test.mjs     # the level-delegation kit (levels/): cards, modules, and the draft checker (no port)
 node screen-test.mjs     # real server on 3482 + screen-check.py: eleven screens (phones, iPads, laptops), real touch, budget, contrast, screenshots
 ART=greybox node screen-test.mjs   # the same for the greybox look
 ART=cut node screen-test.mjs       # and for One Stroke

@@ -1,0 +1,34 @@
+# Isle 21 of 23: Burn 焚   (id `burn`)
+
+> Read `levels/README.md` and `levels/reference/CHEATSHEET.md` first. This card is your whole assignment. Do not touch any file except the two named at the bottom.
+
+## Fixed (the checker enforces these)
+| | |
+|---|---|
+| id | `burn` |
+| name / cn | `Burn` / `焚` |
+| goal `want` | **焚** (林 ABOVE (on top of) 火 makes 焚). The goal never lies on the isle: the player forges it |
+| biome / pal | `fire` / `dusk` |
+| size | width **44-48**, height **13-15** rows |
+| direction | the boat is on the LEFT, the pavilion to the RIGHT (the player walks right). The boat deck (`bbbb`, 4+ cells, one row) is at the spawn end; `spawn` is over it |
+| pavilion | at least 40% of the width away from the spawn, on level ground with 3 cells of air above |
+| stones that must exist | 火  木 ×2  水 (lying on the isle); you may add nothing else unless the card says so | 
+| must contain (kinds of obstacle) | thorns, gap, cliff; at least **4** different kinds in all |
+| leaps | the easiest route over the bare terrain needs at most 3 leap(s) |
+
+## What is new for the player here
+The tip must name **焚** (pinyin and meaning in the form "金 jīn metal chops wood: set it to the gate."). 
+
+## The look of the isle (this is where the variety comes from)
+- **Texture:** bridge over a pit
+- **Modules to start from** (`levels/reference/PATTERNS.md`): D1 thorn bush, B3 wide gap, E2 cliff h4. Stretch, mirror, stack and combine them; do not paste them unchanged.
+- **Signature (the one thing a player will remember):** Burn it, then rebuild it: the thorns choke a rope-bridge gap. Burn them with 火 (it also burns any 木 near), then grow the bridge with the second 木, then climb. Counters under pressure.
+- **Suggested beats, in play order:** bank → thorns → gap → cliff → drop   (you may change the order; keep 3-5 beats, never the same kind twice in a row)
+- **Notes:** answers: the cliff lists ["木"].
+
+## What the old isle was like (so you do not repeat it)
+It was 44 wide, 11 high, with a flat run of 34 cells in a row and one or two obstacles in a straight line. Yours must have **different ground heights (4+ levels), no flat run over 8, and at least one vertical beat and one crossing beat**. Do not open the old isle: your ground profile must differ from it by 1.5 cells on average or the checker fails you.
+
+## Deliver
+1. `levels/drafts/burn.js`: copy `levels/drafts/TEMPLATE.js` and fill it in. Run `node tools/check-level.mjs --show levels/drafts/burn.js` until it prints PASS with no WARN you cannot justify.
+2. `levels/drafts/burn.notes.md`: copy `levels/drafts/NOTES-TEMPLATE.md` and fill in every heading.

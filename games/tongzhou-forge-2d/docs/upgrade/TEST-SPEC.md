@@ -8,14 +8,14 @@ cd games/tongzhou-forge-2d
 node sim-test.mjs && node write-test.mjs && node write-isle-test.mjs && node smoke-test.mjs \
   && node crew-test.mjs && node crew-check-test.mjs && node screen-test.mjs && ART=greybox node screen-test.mjs
 ```
-Current baseline (2026-11-22, commit 116f235): `sim-test.mjs` has about 293 checks and 42 scripted wins (2 per isle, now 23 isles).
-Record the real counts on the first run in `HANDOFF.md`: the baseline is what "no regression" means.
+Baseline before the upgrade (commit 116f235): `sim-test.mjs` 457 checks, 46 scripted wins (2 per isle, 23 isles), write-test 7, smoke 37, crew-test 37.
+After phase 1 (2026-11-25): `sim-test.mjs` 747 checks (213 of them in `upgrade-test.mjs`, which implements §1-§3 and the crew part of §3.8; §4 is the rewritten `routes.mjs` plus the `solid` A/B and the no-slide check). §5 validators, §6 and §7 are not written yet.
 
 Test files and where new tests live:
 
 | New tests | File | Notes |
 |---|---|---|
-| §1-§5 sim rules and level validators | `sim-test.mjs` (new groups) or `upgrade-test.mjs` required from it | pure node, about 1-3 s |
+| §1-§5 sim rules and level validators | `upgrade-test.mjs` (rules, done) imported by `sim-test.mjs`; the validators (§5) go in a new `validate-isles.mjs` imported the same way | pure node, about 1-3 s |
 | §6 recogniser for new glyphs | `write-test.mjs` | uses `vendor/strokes.json` |
 | §7 real-page checks | `screen-test.mjs` / `screen-check.py` additions, `upgrade-check.py` | real touch, screenshots from the running build |
 | §8 human playtest | this doc | John |

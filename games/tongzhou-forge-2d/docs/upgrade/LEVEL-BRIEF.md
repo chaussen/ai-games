@@ -1,5 +1,7 @@
 # Level-design brief (for the phase-3 level agent). Self-contained.
 
+> 2026-11-26: the work is delegated to weaker models through `levels/` (task cards, checker, prompts). This brief is the background; the cards are the assignments.
+
 You are re-laying the 23 isles of 同舟 Glyph Isles 2D. Read this brief; you should not need to read the sim. If something here
 contradicts the code, the code's *numbers* win and the brief needs a fix: say so in your notes.
 Do **not** edit `sim.js`, `rules.js` or `content.js`. You edit isle data only (`isles.js`, see §8), plus notes.

@@ -7,11 +7,15 @@
 //   ~   water: fall in and you are back on the last safe ground; a stone floats home
 //   _   a gap a wood or earth stone can fill: 木 dropped into it grows a bridge across the whole run
 //       (only if the run is no longer than the stone's `span`)
-//   T   thorn hedge: solid, it throws you back; a fire stone near it (carried, lying or thrown) burns it
-//   F   wall of flames: solid, it throws you back; a water stone near it puts it out
-//   S   wall of shade: solid, harmless; a light stone near it melts it
-//       (a stone works within its reach: 1.3 for most, 2.6 for 炎 焚 淋 明 昌 杲, so a wall across two
-//       cells of water needs the stronger character, or a throw)
+//   T   thorn hedge: solid, it throws you back; burns when a fire stone is DELIVERED to it
+//   F   wall of flames: solid, it throws you back; goes out when water (or earth) is delivered to it
+//   S   wall of shade: solid, harmless; melts when light is delivered to it
+//       DELIVERED (docs/upgrade/RULES-SPEC.md R1): thrown so it lands within reach, set down within reach, or the GRAB
+//       button's verb (pour, light, shine, chop) while you face the wall. Carrying a stone near a wall, or leaving one there, does nothing.
+//       A stone works within its reach: 1.3 for most, 2.6 for 炎 焚 淋 明 昌 杲 雨, so a wall across two cells of water needs
+//       the stronger character, or a throw. The stone is spent (a spring grows it back); the isle's goal stone is never spent.
+//   C R D M L W V   the upgrade's cells (sheer cliff, boulder, gate, iron bars, embers, current, vent): see docs/upgrade/ELEMENTS.md.
+//                   w and e are made by the game (builds), never placed here.
 //   b   the boat's deck (solid); the crew lands here and the title card shows while you stand on it
 // Entities are placed by x; stones drop onto whatever is under them when the isle loads.
 //   stones [ch, x]          pieces lying on the isle (they grow back when used, if `regrow`)
@@ -19,7 +23,10 @@
 //                           A writing isle has one and too few pieces, so writing is the way (docs/CONJURE.md 7a)
 //   gems   [x, y]           take one: it counts, and it refills your 轻功 (a new source)
 //   glow   [x, y]           glow-gems: only there at dusk (杳)
-//   clouds [x, y]           touch one in the air: it refills your 轻功 (each cloud once per chain)
+//   clouds                  RETIRED (R6): loose clouds are gone; a 云 stone lifts, a 风 stone gusts. Keep `clouds: []`.
+//   flow -1|1               which way a current W carries loose stones (default -1)
+//   answers {col:[glyphs]}  every sheer cliff C of 3 or more cells declares what answers it (phase 3 validators)
+//   biome 'wood|fire|water|earth|light', beats [..]   phase 3 (docs/upgrade/LEVEL-BRIEF.md)
 //   pavilion x              stands on the ground there and wants the isle's character
 // Every isle is checked by sim-test.mjs: it can be won by a scripted player, in two ways (routes.mjs).
 // The beta's order (docs/BETA.md): beside, then on top, then each element, then two-step characters.
@@ -74,7 +81,7 @@
     },
     {
       id: 'sun-and-moon', name: 'Sun and Moon', cn: '日月同明', want: '明', pal: 'night', regrow: true,
-      tip: 'Find 日 and 月. Thorns fear 火; a gap wants 木. There is always more than one way.',
+      tip: 'Find 日 and 月. Thorns fear 火: carry it up and press the button (it says LIGHT). A gap wants 木. There is always more than one way.',
       map: [
         '..............................................',
         '..............................................',
@@ -94,7 +101,7 @@
       pavilion: 3.5,
       stones: [['火', 36.5], ['木', 38.5], ['日', 24.5], ['月', 13.5]],
       gems: [[32, 4.4], [19.5, 6.6], [1.2, 7.4]],
-      clouds: [[28.8, 6.4], [22.3, 7.6], [5.5, 8.2]],
+      clouds: [],
       glow: [],
     },
     {
@@ -121,8 +128,8 @@
       pavilion: 2.5,
       stones: [['木', 19.5], ['日', 26.5]],
       gems: [[14, 4.6], [7.5, 7.6], [30.5, 4.2]],
-      clouds: [[22.5, 5.4], [24.2, 7.8], [22.6, 10.2]],
-      glow: [[23.8, 12]],
+      clouds: [],
+      glow: [[23.8, 5.3]],
     },
     {
       id: 'old-leaf', name: 'Old Leaf', cn: '十口为古', want: '古', pal: 'dusk', regrow: true,
@@ -149,7 +156,7 @@
     },
     {
       id: 'friends', name: 'Friends', cn: '月月为朋', want: '朋', pal: 'night', regrow: true,
-      tip: 'Two moons side by side make a friend 朋. One waits on the pillar: ride the clouds up with 轻功.',
+      tip: 'Two moons side by side make a friend 朋. One waits on the pillar: set 云 cloud down against it and stand on it.',
       map: [
         '..........................................',
         '..........................................',
@@ -168,14 +175,14 @@
       ],
       spawn: 39.5,
       pavilion: 3.5,
-      stones: [['月', 7.5], ['月', 13.5]],
+      stones: [['月', 7.5], ['月', 13.5], ['云', 18.5]],
       gems: [[20, 4.4], [10.5, 11], [26, 4.8]],
-      clouds: [[18.0, 5.4], [17.0, 7.8], [16.2, 10.2]],
+      clouds: [],
       glow: [],
     },
     {
       id: 'rest', name: 'Lean on a Tree', cn: '人木为休', want: '休', pal: 'dusk', regrow: true,
-      tip: 'A person 人 leaning on a tree 木 makes 休, rest: 人 on the left. Flames fear 水.',
+      tip: 'A person 人 leaning on a tree 木 makes 休, rest: 人 on the left. Flames fear 水: stand by them with it and press the button (POUR), or throw it.',
       map: [
         '........................................',
         '........................................',
@@ -384,7 +391,7 @@
     },
     {
       id: 'leaf', name: 'Leaf', cn: '叶', want: '叶', pal: 'dusk', regrow: true,
-      tip: 'A leaf 叶 is a mouth 口 with ten 十 beside it: 口 on the left. 十 on 口 makes 古, old.',
+      tip: 'A leaf 叶 is a mouth 口 with ten 十 beside it: 口 on the left. The 十 waits on a pillar: set 云 cloud down against it and stand on it.',
       map: [
         '..........................................',
         '..........................................',
@@ -402,9 +409,9 @@
       ],
       spawn: 39.5,
       pavilion: 2.5,
-      stones: [['口', 7.5], ['十', 12.5]],
+      stones: [['口', 7.5], ['十', 12.5], ['云', 18.5]],
       gems: [[18, 4.6], [10.5, 9.6], [29, 4.4]],
-      clouds: [[16.6, 5.4], [15.6, 7.8]],
+      clouds: [],
       glow: [],
     },
     {
@@ -498,7 +505,7 @@
       pavilion: 3.5,
       stones: [['人', 15.5], ['人', 18.5], ['人', 24.5]],
       gems: [[7, 4.4], [21, 4.6], [28.2, 6.2]],
-      clouds: [[27.4, 6.4]],
+      clouds: [],
       glow: [],
     },
     {
@@ -569,7 +576,7 @@
       pavilion: 3.5,
       stones: [['日', 15.5], ['日', 24.5]],
       gems: [[12, 4.4], [28.2, 6.0], [37, 4.4]],
-      clouds: [[27.4, 6.4]],
+      clouds: [],
       glow: [],
     },
   ];

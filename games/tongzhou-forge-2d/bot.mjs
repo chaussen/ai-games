@@ -111,6 +111,16 @@ export const S = {
       return { x, jump: p.vy > 0 };
     } };
   },
+  // R1: the GRAB button's verb (泼 pour, 点 light, 照 shine, 砍 chop): it must be offered; the step is done when the reaction has started
+  verb: (key) => { let n = 0; return { name: 'verb' + (key ? ' ' + key : ''), fn: ({ w, p }) => {
+    if (n++ === 0) {
+      w.setInput(p.id, 0, false);
+      const l = w.launch(p);
+      if (l.mode !== 'verb' || (key && l.verb.key !== key)) throw new Error('GRAB would ' + l.mode + (l.verb ? ' ' + l.verb.key : '') + ', wanted the verb ' + (key || '') + ' at x=' + p.x.toFixed(2) + ' y=' + p.y.toFixed(2));
+      return { press: 'grab' };
+    }
+    return { done: true };
+  } }; },
   wait: (secs) => ({ name: 'wait ' + secs, fn: ({ t }) => ({ done: t >= secs }) }),
   // write a character on the pad (docs/CONJURE.md): the isle must say yes
   write: (ch, opt) => ({ name: 'write ' + ch, fn: ({ w, p }) => {

@@ -1,6 +1,6 @@
 """Writing isles on a running build (docs/CONJURE.md 7a): in every look, upright and sideways, WRITE calls on One Tree
 and Water the Tree; the character is written by real touches from its stroke medians and read first; tapping
-it puts the stone in your hands and stops the call; on Water the Tree the written 水 douses the flames.
+it puts the stone in your hands and stops the call; on Water the Tree the written 水, carried to the flames, makes GRAB say POUR; a real tap pours it and the flames go out.
 Run through write-isle-test.mjs (boots the server on 3487). Screenshots go to the out dir."""
 import sys
 from playwright.sync_api import sync_playwright
@@ -67,9 +67,15 @@ with sync_playwright() as pw:
                 page.screenshot(path=f"{OUT}/{tag}-2-wrote.jpg", type="jpeg", quality=70)
                 if isle == "water-the-tree":
                     # carry it to the flames (teleport past the gap, then walk with the stick key) and see them go out
-                    page.evaluate("(() => { const p = WF2D.me(); p.x = 19.0; p.y = 2; })()")
-                    page.keyboard.down("ArrowLeft"); page.wait_for_timeout(900); page.keyboard.up("ArrowLeft")
-                    page.wait_for_timeout(500)
+                    # carrying it near the flames does nothing; the GRAB button then says POUR (R1) and a real tap on it puts them out
+                    page.evaluate("(() => { const p = WF2D.me(); p.x = 17.4; p.y = 2; p.face = -1; })()")
+                    page.keyboard.down("ArrowLeft"); page.wait_for_timeout(250); page.keyboard.up("ArrowLeft")
+                    page.wait_for_timeout(900)
+                    if page.evaluate("WF2D.world.hedges.some(m => m.done)"): fails.append(f"{tag}: the flames went out with no act (carrying must do nothing)")
+                    verb = page.evaluate("document.querySelector('#grab').dataset.verb")
+                    if verb != "pour": fails.append(f"{tag}: GRAB says {verb!r} beside the flames, wanted pour")
+                    tap(page, t, "#grab")
+                    page.wait_for_timeout(1900)
                     if not page.evaluate("WF2D.world.hedges.every(m => m.done)"): fails.append(f"{tag}: the flames did not go out")
                     page.screenshot(path=f"{OUT}/{tag}-3-doused.jpg", type="jpeg", quality=70)
                 fails.extend(f"{tag}: console: {e}" for e in errs)

@@ -3,6 +3,7 @@
 import { createRequire } from 'module';
 import { run, S, DT } from './bot.mjs';
 import { ROUTES } from './routes.mjs';
+import upgradeTests from './upgrade-test.mjs';
 const require = createRequire(import.meta.url);
 const { World, knobs, relate, PROFILES, consts, CONJURE } = require('./sim.js');
 const RU = require('./rules.js');
@@ -40,7 +41,8 @@ G('isles');
 for (const L of IS.ISLES) {
   const g = IS.parse(L);
   ok(L.map.every(r => r.length === g.w), L.id + ': rows are the same width');
-  ok(/^[.#~_TFSb]+$/.test(L.map.join('')), L.id + ': only known map characters');
+  ok(/^[.#~_TFSbCRDMLWV]+$/.test(L.map.join('')), L.id + ': only known map characters (w and e are made by the game)');
+  ok(!(L.clouds && L.clouds.length), L.id + ': no loose clouds (R6: 云 and 风 replaced them)');
   const w = new World(); w.load(IS.ISLES.indexOf(L));
   ok(w.pav.y > 0, L.id + ': the pavilion stands on ground');
   ok(w.stones.every(s => s.y > consts.WATER && s.grounded), L.id + ': every stone lies on ground');
@@ -83,13 +85,6 @@ G('classifier');
 }
 
 // ---------------------------------------------------------------- movement and 轻功
-// what a person does on a cloud chain: steer under the next cloud above you that you have not used
-const cloudSteer = (w) => (p) => {
-  const c = w.clouds.filter(c => !p.src.has(c.id) && c.y > p.y + 0.3).sort((a, b) => a.y - b.y)[0];
-  const g = w.glow.find(g => !g.got);
-  const tx = c ? c.x : g ? g.x : p.x;
-  return Math.max(-1, Math.min(1, (tx - p.x) * 2));
-};
 G('qi');
 {
   const apex = (leaps, opt = {}) => {
@@ -113,15 +108,14 @@ G('qi');
   ok(my - 2 > 1.1 && my - 2 < j, 'a quick tap still clears one rock, holding goes higher (' + (my - 2).toFixed(2) + ')');
 }
 {
-  // dawn: the clouds by the 杳 glow-gem make a chain: jump, leap, cloud, leap, cloud, leap, cloud, leap
+  // R6: the loose clouds are gone. dawn's glow-gem (dusk only) now hangs where a jump and a leap reach it
   const { w, p } = fresh(isle('dawn'));
-  p.x = 22.2; w.setDusk(20);
-  let my = 0, maxChain = 0;
-  const r = run(w, 'me', [S.walk(22.2), S.hop(0, { leaps: 5, leapAt: 0.3, steer: cloudSteer(w) })].map(s => ({ ...s, fn: (c) => { my = Math.max(my, c.p.y); maxChain = Math.max(maxChain, c.p.chain); return s.fn(c); } })));
-  ok(r.ok, 'the cloud chain runs');
-  ok(evs(r, 'cloud').length >= 3 && maxChain >= 4, 'clouds refill the chain (' + evs(r, 'cloud').length + ' clouds, ' + maxChain + ' leaps)');
-  ok(my > 10.5, 'flying higher and higher: feet reach ' + my.toFixed(2));
-  ok(r.ev.some(e => e.t === 'gem' && e.glow), 'the chain reaches the glow-gem');
+  ok(w.clouds.length === 0, 'dawn: no clouds');
+  const gem = w.glow[0];
+  p.x = gem.x; p.y = 2; w.setDusk(20);
+  let my = 0;
+  const r = run(w, 'me', [S.hop(0, { leaps: 1, leapAt: 0.3, steer: (q) => Math.max(-1, Math.min(1, (gem.x - q.x) * 3)) })].map(s => ({ ...s, fn: (c) => { my = Math.max(my, c.p.y); return s.fn(c); } })));
+  ok(r.ok && r.ev.some(e => e.t === 'gem' && e.glow), 'dawn: the glow-gem at dusk is within a jump and a leap (feet reach ' + my.toFixed(2) + ')');
   ok(p.chain === 0 && p.qi === 1, 'landing resets the chain');
 }
 {
@@ -293,11 +287,16 @@ G('elements');
   ok(e.some(x => x.t === 'stoneReturn' && x.ch === '日'), 'a stone that falls in the river floats home');
 }
 {
+  // R1: carrying 火 beside the thorns does nothing; the verb 点 lights them
   const { w, p } = fresh(isle('sun-and-moon'));
   w.holdStone(p, stone(w, '火'));
-  p.x = 21.6; p.y = 2;
-  const e = steps(w, 2);
-  ok(e.some(x => x.t === 'burn'), 'carrying 火 near the thorns burns them');
+  p.x = 21.6; p.y = 2; p.face = -1;
+  const e = steps(w, 120);
+  ok(!e.some(x => x.t === 'burn') && w.solid(19, 2), 'carrying 火 near the thorns does nothing by itself');
+  ok(w.launch(p).mode === 'verb' && w.launch(p).verb.cn === '点', 'GRAB says 点 diǎn LIGHT');
+  w.act(p);
+  const e2 = steps(w, 100);
+  ok(e2.some(x => x.t === 'burn' && x.ch === '火'), 'the verb burns them (event burn, after the telegraph)');
   ok(!w.solid(19, 2) && !w.solid(19, 3), 'the hedge is gone');
 }
 {
@@ -334,9 +333,15 @@ G('walls');
   w.setInput('me', -1, false);
   const e2 = steps(w, 20);
   ok(e2.some(x => x.t === 'ouch' && x.wall === 'flame'), 'walking into flames throws you back (and says flames)');
+  // a 水 lying beside the flames does nothing; carried 水 poured with the verb puts them out
   const water = stone(w, '水'); water.x = f.x1 + 1.2; water.y = 2; water.grounded = true;
-  const e3 = steps(w, 2);
-  ok(e3.some(x => x.t === 'douse' && x.ch === '水') && !w.solid(f.x0, 3) && w.burnt.some(b => b.wall === 'flame'), '水 near the flames puts them out');
+  ok(!steps(w, 30).some(x => x.t === 'react.start') && w.solid(f.x0, 3), '水 lying beside the flames does nothing');
+  p.x = f.x1 + 1.2; p.y = 2; p.stun = 0; p.face = -1; w.setInput('me', 0, false);
+  w.holdStone(p, water);
+  ok(w.launch(p).mode === 'verb' && w.launch(p).verb.cn === '泼', 'carrying it beside the flames: GRAB says 泼 pō POUR');
+  w.act(p);
+  const e3 = steps(w, 80);
+  ok(e3.some(x => x.t === 'douse' && x.ch === '水') && !w.solid(f.x0, 3) && w.burnt.some(b => b.wall === 'flame'), '水 poured on the flames puts them out');
   void e;
 }
 {
@@ -348,19 +353,28 @@ G('walls');
   const e = steps(w, 20);
   ok(!e.some(x => x.t === 'ouch') && p.x >= m.x1 + 0.29, 'shade blocks you but does not hurt');
   const sh = stone(w, '十'); sh.x = m.x1 + 1.0; sh.y = 2; sh.grounded = true; sh.from = [0, 0];
-  ok(!steps(w, 2).some(x => x.t === 'dispel'), 'a stone that is not light leaves the shade');
+  w.holdStone(p, sh); p.x = m.x1 + 1.0; p.y = 2; p.stun = 0; w.setInput('me', 0, false);
+  ok(w.launch(p).mode !== 'verb', 'a stone that is not light has no verb at the shade');
+  w.act(p); steps(w, 90);
+  ok(w.solid(m.x0, 3), 'a 十 thrown or set at the shade leaves it');
   const sun = stone(w, '日'); sun.x = m.x1 + 1.2; sun.y = 2; sun.grounded = true;
-  const e2 = steps(w, 2);
-  ok(e2.some(x => x.t === 'dispel' && x.ch === '日') && !w.solid(m.x0, 3), 'light near the shade melts it');
+  p.x = m.x1 + 1.2; p.y = 2; p.face = -1; p.stun = 0; w.holdStone(p, sun);
+  ok(w.launch(p).mode === 'verb' && w.launch(p).verb.cn === '照', 'carrying light beside the shade: GRAB says 照 zhào SHINE');
+  w.act(p);
+  const e2 = steps(w, 100);
+  ok(e2.some(x => x.t === 'dispel' && x.ch === '日') && !w.solid(m.x0, 3), 'light shone on the shade melts it');
 }
 {
   // reach: 火 cannot burn thorns across two cells of water; 炎 (reach 2.6) can, from the bank
-  const { w } = fresh(isle('blaze'));
+  const { w, p } = fresh(isle('blaze'));
   const m = w.hedges[0], k = stone(w, '火');
-  k.state = 'loose'; k.x = m.x1 + 2.3; k.y = 2; k.grounded = true;
-  ok(!steps(w, 2).some(x => x.t === 'burn'), 'blaze: one 火 on the bank is too far from the thorns');
+  w.holdStone(p, k);
+  p.x = m.x1 + 2.3; p.y = 2; p.face = -1; p.stun = 0;
+  ok(w.launch(p).mode !== 'verb', 'blaze: one 火 on the bank is too far from the thorns for the verb');
   k.ch = '炎'; k.g = RU.GLYPHS['炎'];
-  ok(steps(w, 2).some(x => x.t === 'burn'), 'blaze: 炎 on the same spot burns them');
+  ok(w.launch(p).mode === 'verb', 'blaze: 炎 on the same spot can light them');
+  w.act(p);
+  ok(steps(w, 100).some(x => x.t === 'burn'), 'blaze: and it burns them');
 }
 
 {
@@ -382,7 +396,13 @@ G('write');
     const w = new World(); w.load(IS.ISLES.indexOf(L));
     const can = w.writable();
     ok(can.length > 0 && !can.includes(L.want) && can.every(ch => RU.GLYPHS[ch]), L.id + ': writable ' + can.join('') + ' (known, never the goal)');
-    ok(can.every(ch => L.stones.some(s => s[0] === ch)) || L.write, L.id + ': writable = the stones lying there');
+    ok(can.length === Object.keys(RU.GLYPHS).length - 1, L.id + ': free writing: every known character but the goal (' + can.length + ')');
+    const own = L.write || L.stones.map(s => s[0]);
+    const ownKnown = own.filter((ch, i) => ch !== L.want && RU.GLYPHS[ch] && own.indexOf(ch) === i);
+    ok(ownKnown.every((ch, i) => can[i] === ch), L.id + ': the isle\'s own come first');
+    const w2 = new World(); w2.load(IS.ISLES.indexOf(L)); w2.cj = { ...w2.cj, open: false };
+    const closed = w2.writable();
+    ok(closed.every(ch => L.stones.some(s => s[0] === ch)) || L.write, L.id + ': with open off: the stones lying there');
   }
   // in your hands
   {
@@ -422,7 +442,12 @@ G('write');
   {
     const { w } = fresh(isle('two-trees'));
     ok(w.write('me', '林').why === 'want', 'the goal cannot be written');
-    ok(w.write('me', '火').why === 'unknown', 'a character not on this isle: unknown');
+    ok(w.write('me', '火').ok, 'free writing: a character not on this isle is written');
+    w.cj = { ...w.cj, open: false }; w.players.get('me').wcd = 0; w.players.get('me').ink = 2;
+    ok(w.write('me', '日').why === 'unknown', 'open off: a character not on this isle is unknown');
+    w.cj = { ...w.cj, open: true };
+    ok(w.write('me', 'x').why === 'unknown', 'a character that is not in the game is unknown');
+    w.players.get('me').wcd = 0; w.players.get('me').ink = 2;
     ok(w.write('nobody', '木').why === 'away', 'no such player');
     w.setProfile('strict');
     ok(w.write('me', '木', { pick: true }).why === 'pick' && w.write('me', '木').ok, 'strict: no pick without drawing, but writing works');
@@ -511,6 +536,22 @@ for (const [id, make] of Object.entries(ROUTES)) {
 }
 
 for (const L of IS.ISLES) ok((routesOf[L.id] || 0) >= 2, L.id + ': has two scripted winning routes (has ' + (routesOf[L.id] || 0) + ')');
+
+// R4 A/B: the same routes win with BEAR.inert = 'solid' (the old rule), and never trip the slide: no route stacks inert stones to climb
+G('routes (bearing)');
+{
+  let slides = 0, n = 0;
+  for (const [id, make] of Object.entries(ROUTES)) for (const name of Object.keys(make({}))) {
+    const { w } = fresh(isle(id));
+    w.setBearing('solid');
+    let r; try { r = run(w, 'me', make({ w })[name], { max: 60 * 120 }); } catch (e) { r = { ok: false, at: e.message, ev: [] }; }
+    ok(r.ok && w.phase === 'won', id + ' / ' + name + ': also wins with BEAR.inert = "solid"');
+    const { w: w2 } = fresh(isle(id));
+    let r2; try { r2 = run(w2, 'me', make({ w: w2 })[name], { max: 60 * 120 }); } catch (e) { r2 = { ok: false, ev: [] }; }
+    slides += r2.ev.filter(e => e.t === 'slide').length; n++;
+  }
+  ok(slides === 0, 'no route slides off an inert stone: none climbs on 口 or 十 as a block (' + n + ' routes, ' + slides + ' slides)');
+}
 
 // ---------------------------------------------------------------- determinism
 G('determinism');
@@ -701,6 +742,8 @@ G('snapshot');
   const F = new World(); F.restore(E.snapshot());
   ok(F.players.get('a').support === F.players.get('b'), 'standing on a friend survives a snapshot');
 }
+
+upgradeTests({ ok, G, isleIndex: isle });
 
 console.log(fail ? `SIM TESTS: ${pass} passed, ${fail} FAILED` : `ALL ${pass} SIM TESTS PASSED`);
 process.exit(fail ? 1 : 0);

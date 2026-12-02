@@ -1,6 +1,6 @@
 # Glyph Isles 2D upgrade (2026-11-22): meaning solves it
 
-**Status: docs only. No code has changed.** Written after John's first playtest of the 2D with Conjure. Any agent
+**Status (2026-11-25): phase 0 (docs) and phase 1 (the rules) are done; phase 2 (art and elements), 3 (levels) and 4 (playtest) are not.** `HANDOFF.md` Session 1 says what was built and `RULES-SPEC.md` §11 where the code differs from the spec. Written after John's first playtest of the 2D with Conjure. Any agent
 taking a phase starts here, then reads the doc named in the phase's section of `HANDOFF.md`.
 
 | Doc | Read it when |
@@ -68,7 +68,7 @@ New cells: `C` sheer cliff, `R` boulder, `D` wooden gate, `M` iron bars, `L` emb
 | Phase | Who | What | Gate |
 |---|---|---|---|
 | 0 | this session | all docs and test specs in this folder; One Stroke flagged | John reads |
-| 1 | rules agent | R1-R6 in `sim.js`, `rules.js`, `content.js`; tests; existing 23 isles patched minimally to stay winnable | `TEST-SPEC.md` §1-4 pass |
+| 1 | rules agent | R1-R6 in `sim.js`, `rules.js`, `content.js`; tests; existing 23 isles patched minimally to stay winnable | `TEST-SPEC.md` §1-4 pass. **DONE 2026-11-25** |
 | 2 | element/art agent | new cells and glyphs, ink art, telegraph, sounds, strokes for new glyphs, font subset | screen checks + screenshots read |
 | 3 | level-design agent | relay 23 isles from `LEVEL-BRIEF.md`; validators enforce the constraints | `TEST-SPEC.md` §5 pass |
 | 4 | John + agent | playtest on real phones; defect log; tuning knobs | John's checklist `TEST-SPEC.md` §8 |

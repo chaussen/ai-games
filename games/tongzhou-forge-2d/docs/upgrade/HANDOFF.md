@@ -22,7 +22,7 @@ next). Rules for this folder: `../../AGENTS.md` (still current, except that One 
 - Baselines to record on first run: sim-test check count, wins count, screen-test screens. (Measured by the author of this doc
   before changes: 23 isles, 7 cell types, 6 isles with clouds, the longest cliff column 9.)
 
-## Phase 1: the rules (rules agent)
+## Phase 1: the rules (rules agent) — **DONE 2026-11-25, see the Log (Session 1) and `RULES-SPEC.md` §11**
 
 **Read first:** `RULES-SPEC.md` (all), `PLAYTEST-FINDINGS.md` §3, `sim.js` (`stepWalls`, `stepGems`, stones, `snapshot`/`restore`, `QI`, `BODY`),
 `rules.js`, `routes.mjs`, `bot.mjs`, `sim-test.mjs`, `TEST-SPEC.md` §1-4.
@@ -101,3 +101,41 @@ Next:
 ### Session 0 (2026-11-22, Claude)
 Phase 0. Wrote `docs/upgrade/*` after John's playtest. No code changed. Measured the baseline from `isles.js` and read `sim.js`.
 Next: phase 1 (rules agent) and, in parallel after the contracts exist, phase 2.
+
+### Session 1 (2026-11-25, Claude)
+Phase: 1 (the rules), all nine steps. John said "continue with the next stage" after the docs-only session.
+Did: knobs (12 new groups, three profiles each); `content.js` fields `bear build h` + six glyphs + recipe 雨 (strokes for the six copied from `games/shenbi/vendor/strokes.json`, unchanged;
+the file's notice says so); `rules.js` tables (`REACTIONS`, `COUNTERS`, `VERBS`, `WALL_OF`); `sim.js`: R4 bearing + slide, R1 deliveries (throw landing or hit, set, verb) with the contextual verb on GRAB,
+R2 timed reactions with `react.*` events, R3 spent stones and counters, R5 cells `C R D M L W V w e`, sockets, builds (trunk, ramp, peak), hints, R6 云 lift, 风 gust and vents, clouds retired; snapshot/restore for all of it;
+`app.js`: the verb label on GRAB and one plain line for each new event (no art: phase 2); `bot.mjs`: `S.verb(key)`; `routes.mjs`: every route rewritten to deliver (no `cloudSteer`);
+`upgrade-test.mjs`: the new rule checks (also run from `sim-test.mjs`); `write-isle-check.py`: pours with a real tap on GRAB; README, RULES-SPEC §11, this log.
+Tests (before -> after): sim-test 457 checks -> **747** (includes 213 from `upgrade-test.mjs`; run `node upgrade-test.mjs` alone for those); scripted wins 46 -> 46 (two per isle, all with `BEAR.inert='slide'` and again with `'solid'`);
+write-test 7 -> 7 (new glyphs read first on every synthetic copy); smoke 37 -> 37; crew-test 37 -> 37; crew-check, write-isle: pass. screen-test (ink, greybox): see below.
+Patches to old isles (minimal, all in `isles.js`; phase 3 replaces them):
+  - every isle: `clouds: []` (R6). Isles 3 (sun-and-moon), 20 (crowd), 23 (flourish): nothing else needed; 3's route A now throws 日 down the far side of the tower and throws 火 at the thorns from the top (the clouds used to help the climb back up).
+  - 4 dawn: the dusk-only glow-gem moved from [23.8, 12] to [23.8, 5.3] (a jump and a leap reach it); route B no longer steers by clouds.
+  - 6 friends and 16 leaf: a 云 stone added at x 18.5 (`stones`) and the tip says to set it against the pillar and stand on it; both routes ride the lift (set 云 against the pillar, stand on it, step onto the top).
+  - tips of isles 3, 6, 7, 16 now say how to act (no new Chinese characters in tips: the font subset does not have 泼 点 照 砍 yet).
+  - No other map or stone changes. Routes of 7, 8, 10, 11, 13, 14, 15, 17, 18, 21, 22, 23 now deliver (verb or throw); the goal stone clears its wall unspent on 11, 14, 17, 18, 21, 22, 23 (rule in RULES-SPEC §11).
+Screenshots read: see below.
+Decisions made (by Claude, small; all in RULES-SPEC §11): trunk is a diagonal stair of ledges (the spec's zigzag trunk could not be climbed: ledges above ledges bump your head, a ledge at row 1 over the way in blocks it);
+peak is a rock stair; `GUST.up` replaces gravity; a throw that hits rock is delivered; the goal stone is never spent; counters fire on any delivery; 风 stays lying after its column. Pending decisions in this file are unchanged.
+Not built: two-player boulder push; `L.sockets`, `L.answers`; river-fall deliveries; everything art and sound (phase 2).
+Next: phase 2 (art/elements: needs `RULES-SPEC.md` §9 and §11) can start now; phase 3 (level agent) can start from `LEVEL-BRIEF.md` once phase 2 has at least the greybox drawing of the new cells (the level agent needs to see them), and needs the validators V5.x written (they are not: that is the first job of whoever starts phase 3).
+
+### Session 1b (2026-11-26, Claude): two fixes from John's playtest, before phase 2
+1. GRAB and JUMP were gone on a laptop: `#pad` was `display:none` unless the page was in touch mode (by the old design, a laptop used keys), so only WRITE showed. Now GRAB, JUMP and WRITE show everywhere (clickable with a mouse); only the floating stick stays touch-only. `style.css`.
+2. The isle locked what you could write (`World.writable()` = the isle's list or its lying stones). Now any known character (41, never the goal) on any isle, the isle's own first; knob `CONJURE.open`. `sim.js`, `sim-test.mjs`, CONJURE.md CJ2-03.
+Also: the brush font subset was missing 泼 点 照 砍 (smoke had been failing on it despite the line above); re-subset with `tools/font.py` (280 characters), smoke 37/37.
+Tests: sim-test 800, write-test 7, smoke 37, crew-test 37; a real-browser check wrote 火 by hand on One Tree (which lists only 木) on a laptop and a phone: read first, stone in hand.
+
+### Session 1c (2026-11-26, Claude): the level-design delegation kit (`levels/`)
+John: the isles are repetitive and boring; delegate level design to weaker models. Built, no game code changed:
+`levels/cards/NN-<id>.md` (23 task cards with the variety designed in: spawn side, size, texture, signature moment, beat order; matrix in `tools/make-level-cards.mjs`, data in `levels/cards.json`),
+`levels/reference/` (CHEATSHEET, RUBRIC, 27 terrain modules in `modules.txt` -> PATTERNS.md, a passing example isle), `levels/drafts/` (TEMPLATE, NOTES-TEMPLATE; the authors' output goes here),
+`levels/prompts/` (AUTHOR, FIX, REVIEW, INTEGRATE, and 23 ready-to-paste `author/NN-id.txt`), `tools/check-level.mjs` (shape, sizes, flat ground, cliffs need answers, gaps need a spanning stone, obstacle repeats, terrain walk
+from spawn to pavilion with every obstacle assumed answered, a second level where the card wants one, difference from the old isle and between drafts), `tools/assemble-modules.mjs`, `tools/assemble-levels.mjs` (-> `isles.v2.js`), `levels-test.mjs` (327 checks).
+Limits: the checker proves terrain and repetition, not that stones solve obstacles or that an isle is fun; a dry run (isle 4 from three modules) passed with little editing and was still the old template, so the reviewer rubric (`RUBRIC.md`) and the INTEGRATE pass are the real gate.
+Design consequence of free writing (2026-11-26): the player can write any character on any isle (`CONJURE.open`), so every card and the rubric treat "find the stone" as no puzzle; the puzzle is meaning, order and ink.
+Phase 3 validators V5.x: partly covered by `check-level.mjs`; the route-based ones (V5.2, V5.4, V5.7, V5.9) are still the INTEGRATE step's job.
+

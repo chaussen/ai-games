@@ -1,0 +1,256 @@
+// Terrain modules: the source for PATTERNS.md and tools/assemble-modules.mjs. Rows are top to bottom; the bottom row is the river bed.
+// Edit here, then run: node tools/assemble-modules.mjs --patterns
+
+@S1 | boat start (spawn on the LEFT) | The deck "bbbb" floats on water, then a bank that ends in a small rise. Start every left-to-right isle with it. Spawn x = 2.
+........##
+bbbb######
+~~~~######
+~~~~######
+~~~~######
+
+@P1 | pavilion plateau | The last module of a left-to-right isle: a small rise to a level plateau 5 wide. Put the pavilion 2-3 cells in from the right edge.
+...#####
+########
+########
+########
+########
+
+@A1 | stepped bank up | Rolling bank that rises 3 in steps of 1. Plain jumps only. Gentle; use in early isles.
+..........##
+......######
+...#########
+############
+############
+############
+############
+
+@A2 | rock stair up | Stairs rising 4 in steps of 1, two columns each. Plain jumps. Use as a climb beat.
+........##
+......####
+....######
+..########
+##########
+##########
+##########
+##########
+
+@B1 | one-gap river | One 3-wide gap `_` (木 spans 3). The calm first gap.
+#####___######
+#####~~~######
+#####~~~######
+#####~~~######
+
+@B2 | islet | Two gaps (2 and 3 wide) with an islet one cell higher between them. A place to stand, think or write.
+......####......
+####__####___###
+####~~####~~~###
+####~~####~~~###
+####~~####~~~###
+
+@B3 | wide gap, 4 | A 4-wide gap `_`: only 林 (木+木) or 森 spans it. Use only where 木 木 lie on the isle.
+####____#####
+####~~~~#####
+####~~~~#####
+####~~~~#####
+
+@B4 | five gap | A 5-wide gap `_`: only 林 or 森 spans it.
+####_____######
+####~~~~~######
+####~~~~~######
+####~~~~~######
+
+@B5 | pit with a curtain | A 3-wide water hole `~` (no `_`: jumpable, not bridgeable) and a shade curtain `S` 3 high under a lintel beyond it. Throw the light across, or leap and set it beside.
+.........###..
+..........S...
+..........S...
+..........S...
+#####~~~######
+#####~~~######
+#####~~~######
+#####~~~######
+
+@C1 | hollow valley | Drop 2 into a valley, thorns `T` (2 wide, 3 high) on the floor, climb 2 out the other side.
+........TT........
+####....TT....####
+######..TT..######
+##################
+##################
+##################
+##################
+
+@C2 | basin of embers | A shallow basin; 3 cells of embers `L` on the floor between two shoulders. Short on purpose.
+###..LLL...###
+##############
+##############
+##############
+##############
+
+@D1 | thorn bush | A thorn hedge `T`, 2 wide and 3 high, then a step up behind it.
+...TT...
+...TT...
+...TT###
+########
+########
+########
+########
+
+@D2 | flame wall | A wall of flames `F`, 2 wide and 3 high, then a step up behind it.
+.....FF...
+.....FF...
+.....FF###
+##########
+##########
+##########
+##########
+
+@E1 | cliff h3 | A sheer cliff `C` 3 high (a one-cell face), a ledge of rock behind it. Key the `answers` by the C column.
+......C#####
+......C#####
+......C#####
+############
+############
+############
+############
+
+@E2 | cliff h4 | As E1 but 4 high.
+......C#####
+......C#####
+......C#####
+......C#####
+############
+############
+############
+############
+
+@E3 | cliff h7 | As E1 but 7 high. Needs a 森 or a 林 (a 5-trunk plus a jump and a leap).
+......C#######
+......C#######
+......C#######
+......C#######
+......C#######
+......C#######
+......C#######
+##############
+##############
+##############
+##############
+
+@F1 | terraces | Three terraces rising 1, then 2 (needs a leap), then 1.
+.............###
+.........#######
+.........#######
+.....###########
+################
+################
+################
+################
+
+@F2 | ruined stair | Broken steps with a 1-wide water hole and a dip. Rises and falls, never flat.
+..........##..
+.....##.######
+..##.#########
+####~#########
+####~#########
+####~#########
+####~#########
+
+@G1 | pillar | A 3-wide water hole `~` then a 6-high sheer pillar `C` with a ledge on top (a 云 lift answers it).
+.........C##
+.........C##
+.........C##
+.........C##
+.........C##
+.........C##
+####~~~#####
+####~~~#####
+####~~~#####
+####~~~#####
+
+@H1 | cave with a curtain | A tunnel: a rock ceiling over the middle, the floor steps up by 1 inside, a shade curtain `S` 3 high. Enter, light it, walk on.
+...##########...
+...##########...
+...##########...
+.........S......
+.........S......
+.........S......
+.......#########
+################
+################
+################
+################
+
+@I1 | gate | A wooden gate `D` 3 high under a rock lintel, then a step up.
+....#.....
+....D.....
+....D.....
+....D#####
+##########
+##########
+##########
+##########
+
+@J1 | current | A 2-wide stream `W` (2 high) running through a trench; stones drift left. A step up after.
+....WW..####
+####WW######
+############
+############
+############
+
+@K1 | vent shaft | A vent `V` in the floor at the foot of a 5-high cliff. 风 beside the vent lifts you.
+......C###
+......C###
+......C###
+......C###
+.....VC###
+##########
+##########
+##########
+##########
+
+@L1 | canyon boulder | A tunnel with a boulder `R` filling it, 4 high; the far floor is a step up.
+.##########.
+.##########.
+.##########.
+......R.....
+......R.....
+......R.....
+......R#####
+############
+############
+############
+############
+
+@M1 | iron bars | Iron bars `M` 3 high under a lintel, then a step up.
+....#.....
+....M.....
+....M.....
+....M#####
+##########
+##########
+##########
+##########
+
+@N1 | finale hub | For the finale only: a boat island in the middle. West: shade, then a bank. East: a water hole, a vent `V` and a 5-high cliff `C`. Spawn on the deck (x 13 here).
+......................C###
+......................C###
+.....S................C###
+.....S................C###
+.....S.............V..C###
+##########..bbbb..########
+##########~~~~~~~~########
+##########~~~~~~~~########
+##########~~~~~~~~########
+##########~~~~~~~~########
+
+@T1 | hill with a tunnel (TWO LEVELS) | A long slab over a tunnel. Low route: walk the tunnel (3 high; the player cannot jump inside). High route: leap onto the floating stone, then onto the slab, drop off the far end. Give each route its own obstacle, or the high one just skips the isle.
+.........#######........
+....##############......
+....##############......
+....##############......
+..#.....................
+........................
+........................
+########################
+########################
+########################
+########################

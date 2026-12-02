@@ -7,8 +7,8 @@ it stands, how to start it and where its docs are. Updated 2026-11-21.
 ## Upgrade in progress (2026-11-22): fix the 2D's systematic flaws first
 
 John's first playtest of the 2D found it gets boring fast (repetitive isles, puzzles solved by walking near a stone,
-cliffs passed by stacking 口 and 十, abrupt clouds). Before anything new, the 2D gets a rules and level upgrade. **Docs
-only so far:** [`tongzhou-forge-2d/docs/upgrade/UPGRADE.md`](tongzhou-forge-2d/docs/upgrade/UPGRADE.md) is the entry; each later
+cliffs passed by stacking 口 and 十, abrupt clouds). Before anything new, the 2D gets a rules and level upgrade. **Status:
+docs (2026-11-22) and the rules phase (2026-11-25) are done; art, levels and the playtest are still to do:** [`tongzhou-forge-2d/docs/upgrade/UPGRADE.md`](tongzhou-forge-2d/docs/upgrade/UPGRADE.md) is the entry; each later
 session picks a phase in its `HANDOFF.md`. **One Stroke is obsolete** (`docs/upgrade/OBSOLETE-ONE-STROKE.md`): ink and greybox are the
 maintained looks. Forging together stays frozen until this is playtested.
 
@@ -39,7 +39,7 @@ From John, 2026-11-21:
 | 1 | **Glyph Isles 2D**: side view, Conjure (write a character), the crew (up to four phones) | `tongzhou-forge-2d/` | **core, active** | `board-2d` | `tongzhou-forge-2d/README.md` |
 | 2 | The 2D looks: ink, One Stroke, greybox | inside 1 (`ink.js`, `cut.js`, greybox in `app.js`) | ink maintained; One Stroke **obsolete** (frozen) | `board-2d`, `board-2d-onestroke` | `tongzhou-forge-2d/docs/ART-DIRECTION.md` |
 | 3 | Automated play-testing: bots and a search "mind" that play the 2D | `tongzhou-forge-2d/lab/autotest/` | research, 4 sessions done | see §3 | `tongzhou-forge-2d/docs/AUTOTEST-HANDOFF.md` |
-| 4 | Level design by data, handed to smaller models | inside 1 (`isles.js`) | **docs written 2026-11-22; code waits for the rules phase** | — | `tongzhou-forge-2d/docs/upgrade/LEVEL-BRIEF.md`, §4 below |
+| 4 | Level design by data, handed to smaller models | inside 1 (`isles.js`) | **docs written 2026-11-22; the rules phase landed 2026-11-25, so the level agent can start once phase 2 draws the new cells and the §5 validators exist** | — | `tongzhou-forge-2d/docs/upgrade/LEVEL-BRIEF.md`, §4 below |
 | 5 | **The Forge 3D**: the same forge in Three.js | `tongzhou-forge/` | kept, not developed (tag `forge-3d-2026-11-19`) | `board-3d` | `tongzhou-forge/docs/forge/ROADMAP.md` |
 | 6 | Earlier builds: V0.2 toy, Isles V0.5, Conjure 3D | `tongzhou/`, `tongzhou-isles/`, `tongzhou-conjure/` | history, kept runnable | `board-isles`, `board-conjure` | each README |
 | 7 | **Board launcher**: startup scripts, QR board | `board/` | active | `cd board && ./install.sh` | `board/README.md` |

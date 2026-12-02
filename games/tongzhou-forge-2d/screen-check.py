@@ -320,28 +320,26 @@ def run_device(pw_browser, dev):
     seen["win"] = check(page, dev, "won")
     page.screenshot(path=f"{OUT}/{name}-6-win.jpg", type="jpeg", quality=70)
 
-    # dawn: the cloud chain, high up (the camera climbs with you)
+    # sun-and-moon: a jump and its leaps, high up (the camera climbs with you)
     page.evaluate("WF2D.goIsle(WIsles.ISLES.findIndex(L => L.id === 'sun-and-moon'))")
     wait_frames(page, 10)
     page.evaluate("(() => { const p = WF2D.me(); p.x = 22.3; p.y = 2; WF2D.world.setDusk(20); })()")
     wait_frames(page, 30)
-    # the cloud chain: a thumb steering under the next cloud every frame (in-page, like a thumb on
-    # the stick), JUMP tapped for real at the top of each rise
-    page.evaluate("""(() => { window._best = 0; window._steer = true; (function f() { const w = WF2D.world, p = WF2D.me();
+    # (the loose clouds are gone, R6) a jump and its leaps, tapped in-page: the stick is held toward the tower, JUMP tapped at the top of each rise
+    page.evaluate("""(() => { window._best = 0; window._steer = true; (function f() { const p = WF2D.me();
       window._best = Math.max(window._best, p.y);
-      if (window._steer) { const c = w.clouds.filter(c => !p.src.has(c.id) && c.y > p.y + 0.3).sort((a, b) => a.y - b.y)[0];
-        const g = w.glow.find(g => !g.got); const tx = c ? c.x : g ? g.x : p.x; WF2D.setStick(Math.max(-1, Math.min(1, (tx - p.x) * 2))); }
+      if (window._steer) WF2D.setStick(Math.max(-1, Math.min(1, (23.5 - p.x) * 2)));
       requestAnimationFrame(f); })(); })()""")
     # (JUMP by real touch is checked above; here the whole chain is tapped in-page so no tap is late)
     page.evaluate("""new Promise(r => { _tapJump(250); let n = 0; const go = () => setTimeout(() => _atTop(ok => {
         if (!ok || n++ >= 6) return r(); _tapJump(); go(); }), 120); go(); })""")
-    wait(page, "the chain's last top", "(() => { const p = WF2D.me(); return p.grounded || p.vy < 0.4; })()")
+    wait(page, "the last top of the leaps", "(() => { const p = WF2D.me(); return p.grounded || p.vy < 0.4; })()")
     page.screenshot(path=f"{OUT}/{name}-7-dawn-high.jpg", type="jpeg", quality=70)
     seen["high"] = check(page, dev, "high in the air")
     page.evaluate("window._steer = false; WF2D.setStick(null)")
     best = page.evaluate("window._best")
-    if best < 9:
-        fails.append(f"{name}: the cloud chain only reached {best:.2f} (real input) {page.evaluate('window._trace.slice(-16)')}")
+    if best < 5:
+        fails.append(f"{name}: a jump and its leaps only reached {best:.2f} (real input) {page.evaluate('window._trace.slice(-16)')}")
     seen["height"] = round(best, 2)
 
     # the drawer

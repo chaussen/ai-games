@@ -1,8 +1,10 @@
 # Rules spec: R1-R6 (for the phase-1 rules agent)
 
+> **Phase 1 is built (2026-11-25).** Read §11 "As built" at the end first: it lists where the code differs from the text above and what is not built.
+
 Read `UPGRADE.md` and `PLAYTEST-FINDINGS.md` first. This doc is the contract: what the sim must do, in terms precise
 enough to implement and to test (`TEST-SPEC.md`). Where a value is a starting guess it is a **knob** in `sim.js`
-with `relaxed / standard / strict` profiles (house rule: an isle never carries its own numbers). Nothing here is built yet.
+with `relaxed / standard / strict` profiles (house rule: an isle never carries its own numbers).
 Names such as `stepWalls`, `QI`, `springs`, `returnStone`, `snapshot()`/`restore()` are in `sim.js` today.
 
 ## 0. Principles
@@ -206,3 +208,44 @@ folder before editing, `content.js` header says "do not edit by hand") gains `be
 - Dusk (杳) dimming and glow gems are untouched.
 - Restoring a snapshot mid-reaction resumes at `progress`; the server steps, phones interpolate.
 - The pad's *goal* rule is unchanged (never write the isle's goal).
+
+## 11. As built (phase 1, 2026-11-25): where the code differs from §1-§10, and what is not built
+
+Code: `sim.js` (the block headed "The upgrade"), `rules.js` (`REACTIONS`, `COUNTERS`, `VERBS`, `agentOf`, `WALL_OF`), `content.js` (fields `bear` `build` `h`, six glyphs).
+Tests: `upgrade-test.mjs` (called by `sim-test.mjs`; `node upgrade-test.mjs` alone). Where this section and §1-§10 disagree, **this section is right**.
+
+**Names.** Knob groups on the world: `rx` REACT, `vb` VERB, `br` BEAR, `ht` HINT, `lf` LIFT, `gs` GUST, `ck` CRACK, `sm` STEAM, `rt` ROOT, `sk` SOCKET, `cf` CLIFF, `cu` CURRENT
+(an extra group for `W`: `stone` 1.6, `body` 1.4 u/s). `REACT.wind` 0.4 is the verb's wind-up. Constants are exported: `SIM.REACT` etc.
+A/B switches: `world.setBearing('slide'|'solid'|null)` (travels in the snapshot as `bear`); `world.rx.mode` is `'new'` (default) or `'legacy'` (the old passive rule, T F S only; tests flip it by replacing `w.rx`).
+
+**Deliveries (R1).** `act()` stamps the loosened stone with `dlv = { by, mode: 'throw'|'set', at }`. A stone is delivered when it first comes to rest (`thud`) **or when a throw hits rock/another stone** (its flight ended there: this is how a throw across water at a far-bank wall counts). A throw that falls into the river is *not* delivered (it floats home). `dlv` is cleared at the first landing or hit; regrown, forged, written, pushed and slid stones have none, so they never deliver. `World.deliver(k, mode, by)` is the single entry (tests call it directly).
+The verb: `launch()` returns `{ mode: 'verb', target, verb, label }` after OFFER and before the airborne/stack/beside/toss/place modes, only when the player is **grounded**, the held stone has a `VERBS` entry for its family, a target with a verb-capable row is within `reachOf(g) + SW` of the held stone's centre, and the target is on the facing side. Press = `startReact` with `wind 0.4`; the held stone is `committed` (cannot be re-used, grabbed, forged) until `react.done`.
+The nearest target (by distance to its box; tie: lower x) is the one that reacts. A stone of an agent family that lands in reach of a target it cannot affect is refused (`react.refused { why: 'wrong', wall }`, nothing spent); a target already reacting refuses (`why: 'busy'`).
+**Pitfall for level design:** a stone set down beside a partner to forge, within reach of an obstacle, is *delivered* (committed, then spent), not forged. Forge spots must be farther than the stone's reach from any obstacle the stone answers.
+
+**The goal stone is never spent** (it reacts, then stays). This is the phase-1 stand-in for isles 11, 14, 17, 18, 21, 22, 23 whose goal glyph used to melt the last wall by being carried: now the player presses the verb with the goal stone (好 照, 沐 泼, 灶 炎 焚 点, 淋 泼, 昌 照) and then offers it. Phase 3 re-lays them.
+
+**Reactions (R2/R3).** Event order: `react.start` (at the press / delivery), then at `wind + dur` the legacy name for the three old walls (`burn` thorns, `douse` flames, `dispel` shade, plus `crack` boulder when cleared, `chop`, `melt`, `steam`, `dam` carry no page effect yet) and `react.done { id, kind, ch, by, result, x, y, spent, target }`. `result` is `clear | scorch | crack | wet | steam | cover | dam | root | moot | collateral`.
+`world.reacts[]` rows: `{ id, kind, result, tid, target:{id,x0,x1,y0,y1}, ch, sid, by, t (elapsed), wind, dur, mode, x, y }`; `world.reactProgress(r)` is 0..1 for the art. T/F stop hurting from `react.start` (`cellReacting`) and stay solid until done.
+Counters (`COUNTERS`) fire on **every** delivery by that agent family (with a target or without), at `react.done`, within the stone's reach of where it was delivered; a delivery with no target but a counter in reach is a `kind: 'collateral'` reaction that spends the stone (e.g. 火 set beside your own 木 bridge). Events: `collateral { what, ch, result, x, y, by }`.
+Boulder `R`: 火 → `scorch` (target gets `scorch = CRACK.window` seconds, shown in the snapshot as `hedgeS`); 水 while scorched → `crack` (cleared); 水 otherwise → `wet`; 水 then 火 is not a crack; 木 set at its foot → `root`, finishing after `ROOT.t`. **Not built: two players pushing a boulder** (co-op; phase 4).
+Embers `L`: not solid; hurts (`ouch` wall `embers`) unless inside a steam rectangle; 水 → `steam` for `STEAM.t`; 土 → cleared for good. Current `W`: not solid; carries loose stones except `build: 'anchor'` (石) along `isle.flow` (default -1: toward lower x) and nudges players; 土 delivered → the cells become `e` (a dam). Gate `D`, bars `M` as the table.
+Spending: `consume()` (a spring regrows it). A *written* stone is simply gone (ink not refunded). Reactions that end `moot` (target already gone) do not spend.
+
+**Bearing (R4).** `levelOf(k)`, `canStand(k)`: level 1 always; above that only `bear` glyphs and only up to `BEAR.stackMax`; a rising 云 always. The slide: the landing is cancelled, `p.slide = { on, dir, t }` (0.25 s, 3 u/s, nearer side), event `slide { id, s, ch }` once per stone, **no 轻功 refill and no landing reset**. Stacking to forge is untouched (a drop from the air onto any stack still works).
+
+**Sockets and builds (R5).** Sockets are **derived only** (`world.sockets`: `{ id, x, y, s, face, top, H }`), one per open side of a `C` run at least `CLIFF.min` (3) tall measured from the standing floor; **`L.sockets` overrides are not built**; `L.answers` is not read yet (phase 3 validators V5.3). A build is a delivery (throw landing or set) of a build glyph within `SOCKET.reach` of a socket's standing cell, at floor height.
+Shapes (changed from §5, which was not climbable): with `n = min(glyph.h, socket.H)`:
+- `trunk` (木 林 森): `n` wood ledges `w`, one cell high each and **one cell nearer the face each**, the top ledge touching the cliff top; ledge 0 is the outermost (`n - 1` cells out). Nothing is above another ledge (a jump up is not stopped by a head bump) and nothing floats over the way in. `built[].trunk = { x, y, n }` tells the art where to draw the trunk (hugging the face). A plain-jump player climbs it (tested for 3 / 5 / 7).
+- `ramp` (土 田): a stair of earth `e`, tall end against the face (`n` columns). `peak` (山): the same stair of **rock `#`** (so it neither burns nor washes, and its faces refill 轻功 like any rock).
+- `folk` (人 从 众) and `anchor` (石): no cells. They are bearing stones; 石 cannot be pushed or carried by a current.
+`built[]` rows: `{ id, build, ch, by, cells: [[x, y, ch], ...], t, trunk? }`; events `build { id, ch, build, h, x, y, by, cliff }`, `build.fail { why: 'no room', ch, by, x, y }` (stone not spent). A glyph too short for the cliff still builds (and falls short): the hint (`world.hint(p)`, for the art's glow: returns the socket) only appears when `glyph.h >= socket.H`.
+A `C` face is a wall for kicking but **never refills 轻功** (tested against 7 x 3 x 2 leap strategies); `solid` includes `C R D M w e`.
+Counters on builds: 火 / 金 clear `w` cells (a trunk burns / is chopped), 水 clears `e` cells (a ramp or an earth mound washes), 土 clears `w` (buries a trunk). Whoever stood on a burnt trunk falls normally and returns to safe ground (no death).
+
+**Lifts and gusts (R6).** 云: the stone becomes a lift when it is grounded and a player stands on it (`k.lift = { t, y0, ph }`, event `lift`); it rises `LIFT.speed` until `LIFT.t`, `LIFT.max` above where it started, or a ceiling; then descends 1.5 cells over `LIFT.down` (1 s) and disperses (`lift.end`, spent). Riders and stones stacked on it move with it. 风: delivered (throw landing / set), it adds a `gusts[]` column at its x for `GUST.t` and **stays as a stone**; **`GUST.up` is the net upward acceleration inside a column (it replaces gravity; `GUST.vmax` caps the rise)**; the column is `GUST.h` high. A vent `V` is a permanent column while a 风 stone lies within 1.6 cells of it. Loose stones in a column float (rise to 2.5 u/s). `clouds` is always `[]` in the world; the looks that read it still load.
+
+**Snapshot additions.** `reacts`, `nextReact`, `hedgeS` (`[scorch, wet]` per hedge), `built`, `nextBuild`, `steams`, `gust`, `nextGust`, `lift` (informational: each stone carries its own `lift`), `bear`; per stone `committed`, `dlv`, `lift`; per player `slide`. `restore()` rebuilds from these; `hedges` is still the `done` flags.
+
+**Phase-1 patches to the old isles** are in `HANDOFF.md` (Log, Session 1).
+**Not built, on purpose:** two-player boulder push; `L.sockets` and `L.answers` handling; river-fall deliveries; art, sound, font and message lines for the new things (phase 2; `app.js` has one plain `say` line each for `react.refused`, `collateral`, `slide`, `build`, `build.fail`, `lift`, `gust` and a verb label on GRAB so the page does not hide them).

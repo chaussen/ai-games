@@ -3,14 +3,6 @@
 // world it will run in) returning named step lists.
 import { S } from './bot.mjs';
 
-// what a person does on a cloud chain: steer under the next cloud above you that you have not used
-export const cloudSteer = (w) => (p) => {
-  const c = w.clouds.filter(c => !p.src.has(c.id) && c.y > p.y + 0.3).sort((a, b) => a.y - b.y)[0];
-  const g = w.glow.find(g => !g.got);
-  const tx = c ? c.x : g ? g.x : p.x;
-  return Math.max(-1, Math.min(1, (tx - p.x) * 2));
-};
-
 export const ROUTES = {
   'two-trees': () => ({
     // A: 木 beside 木 makes 林; carry it over the gap with a leap
@@ -48,15 +40,16 @@ export const ROUTES = {
     ],
   }),
   'sun-and-moon': () => ({
-    // A: 木 bridges the gap, 火 burns the thorns, the 轻功 chain up the tower for 日, 日 left of 月
+    // A: 木 bridges the gap; up the tower empty-handed: throw 日 down the far side; fetch 火 and throw it at the thorns from the top (a delivery); then 日 left of 月
     bridge_and_burn: [
       S.take('木'), S.walk(37.6), S.hop(-1), S.walk(34.6), S.grabAs('toss', -1), S.event('bridge', 3),
+      S.walk(29.2), S.hop(-1, { leaps: 1, leapAt: 3 }), S.hop(-1, { leaps: 1, leapAt: 2 }),
+      S.take('日'), S.face(-1), S.grabAs('toss', -1), S.event('thud', 3),
+      S.until('off the tower', ({ p }) => p.y < 2.1 && p.grounded, 1),
       S.take('火'), S.walk(29.2), S.hop(-1, { leaps: 1, leapAt: 3 }), S.hop(-1, { leaps: 1, leapAt: 2 }),
-      S.hop(-1), S.until('off the tower', ({ p }) => p.y < 2.1 && p.grounded, -1),
-      S.event('burn', 3), S.walk(21.2), S.face(-1), S.grabAs('place'),
-      S.walk(22.3), S.hop(1, { leaps: 4, leapAt: 1 }), S.until('on the tower', ({ p }) => p.y > 7.9, 0, 0.1),
-      S.take('日'), S.until('off the tower', ({ p }) => p.y < 2.1 && p.grounded, -1),
-      S.walk(15.4), S.hop(-1, { stopAt: 12.0 }), S.walk(12.4), S.face(1), S.grabAs('beside'), S.event('forge', 2),
+      S.face(-1), S.grabAs('toss', -1), S.event('burn', 4),
+      S.until('off the tower', ({ p }) => p.y < 2.1 && p.grounded, -1),
+      S.take('日', 19), S.walk(15.4), S.hop(-1, { stopAt: 12.0 }), S.walk(12.4), S.face(1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('明'), S.walk(9.6), S.hop(-1, { leaps: 1, leapAt: 1 }), S.walk(5), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: no 木, no 火: leap the gap and the thorns; first try 日 on the wrong side of 月 (a dud)
@@ -68,18 +61,18 @@ export const ROUTES = {
       S.wait(0.6), S.take('明'), S.walk(9.6), S.hop(-1, { leaps: 1, leapAt: 1 }), S.walk(5), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
-  dawn: ({ w }) => ({
+  dawn: () => ({
     // A: stand on 木 holding 日, ON TOP: 杲; carry it over the gap and up the cliff
     stand_on_it: [
       S.take('日'), S.walk(21.0), S.hop(-1, { stopAt: 19.6 }), S.grabAs('stack'), S.event('forge', 2),
       S.wait(0.8), S.take('杲'), S.walk(16.6), S.hop(-1, { leaps: 1, leapAt: 2 }), S.walk(10.4),
       S.hop(-1, { leaps: 1, leapAt: 1 }), S.walk(7.6), S.hop(-1, { leaps: 1, leapAt: 1 }), S.walk(4), S.grabAs('offer'), S.event('win', 3),
     ],
-    // B: 木 bridges the gap; 木 dropped on 日 makes 杳 (dusk) first; the glow-gem; then 日 dropped on 木
+    // B: 木 bridges the gap; 木 dropped on 日 makes 杳 (dusk) first; the glow-gem (a jump and a leap); then 日 dropped on 木
     dusk_first: [
       S.walk(28), S.hop(-1), S.take('木'), S.walk(17.2), S.grabAs('toss', -1), S.event('bridge', 3), S.event('regrow', 6),
       S.take('木'), S.walk(25.0), S.hop(1, { steer: (p, x) => p.x > 26.4 ? 0 : x, grabAs: 'drop' }), S.event('forge', 2), S.event('dusk', 1),
-      S.walk(22.2), { ...S.hop(0, { leaps: 5, leapAt: 0.3, steer: (p, x) => cloudSteer(w)(p, x) }) },
+      S.walk(23.8), S.hop(0, { leaps: 1, leapAt: 0.3 }),
       S.take('杳'), S.walk(30), S.face(1), S.grabAs('place'), S.event('regrow', 8), S.event('regrow', 8),
       S.take('日'), S.walk(21.0), S.hop(-1, { steer: (p, x) => p.x < 19.6 ? 0 : x, grabAs: 'drop' }), S.event('forge', 2),
       S.wait(0.8), S.take('杲'), S.walk(11), S.hop(-1, { leaps: 1, leapAt: 1 }), S.walk(7.6), S.hop(-1, { leaps: 1, leapAt: 1 }),
@@ -99,25 +92,27 @@ export const ROUTES = {
       S.wait(0.8), S.take('古'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
-  friends: ({ w }) => ({
-    // A: ride the clouds up the pillar, bring its 月 down beside the other: 朋
-    clouds_up: [
-      S.go(18.2), S.hop(0, { leaps: 5, leapAt: 0.3, steer: (p, x) => p.y > 8.6 ? Math.max(-1, Math.min(1, (13.6 - p.x) * 2)) : cloudSteer(w)(p, x) }), S.go(13.6, { land: 9 }),
+  friends: () => ({
+    // A: set 云 down against the pillar and ride it up (it carries you about 6 cells), bring the pillar's 月 down beside the other: 朋
+    cloud_up: [
+      S.take('云'), S.go(16.4), S.face(-1), S.grabAs('place'), S.hop(-1, { stopAt: 15.5 }),
+      S.until('lifted', ({ p }) => p.y > 8.7, -0.5, 8), S.hop(-1), S.go(13.6, { land: 9 }),
       S.take('月'), S.go(8.5), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('朋'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: throw the pillar's 月 down, then carry it to the other one
     throw_it_down: [
-      S.go(18.2), S.hop(0, { leaps: 5, leapAt: 0.3, steer: (p, x) => p.y > 8.6 ? Math.max(-1, Math.min(1, (13.6 - p.x) * 2)) : cloudSteer(w)(p, x) }), S.go(13.6, { land: 9 }),
+      S.take('云'), S.go(16.4), S.face(-1), S.grabAs('place'), S.hop(-1, { stopAt: 15.5 }),
+      S.until('lifted', ({ p }) => p.y > 8.7, -0.5, 8), S.hop(-1), S.go(13.6, { land: 9 }),
       S.take('月'), S.go(12.4, { land: 9 }), S.grabAs('toss', -1), S.event('thud', 3),
       S.take('月', 7.5), S.go(4.9), S.face(1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('朋'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   rest: () => ({
-    // A: carry 水 to the flames (they go out), then 人 on the left of 木: 休
+    // A: carry 水 to the flames and pour it (the verb), then 人 on the left of 木: 休
     douse_then_rest: [
-      S.take('水'), S.go(12.4), S.event('douse', 2), S.grabAs('place'),
+      S.take('水'), S.go(12.4), S.verb('pour'), S.event('douse', 3),
       S.go(21.0), S.take('人'), S.go(14.4), S.face(1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('休'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
@@ -129,16 +124,16 @@ export const ROUTES = {
     ],
   }),
   'early-light': () => ({
-    // A: 日 down from the tower to the shade (it melts), back to 十, stand on it: 早
+    // A: 日 down from the tower to the shade and shine it (the verb: it melts, the 日 is spent), a fresh 日 from the tower, stand on 十: 早
     dispel_first: [
-      S.go(29.8, { land: 6 }), S.take('日'), S.go(11.2), S.event('dispel', 2),
-      S.go(16.5, { land: 3.9 }), S.grabAs('stack'), S.event('forge', 2),
-      S.wait(0.8), S.take('早'), S.go(4), S.grabAs('offer'), S.event('win', 3),
-    ],
-    // B: make 早 first; it is light too, and the shade melts as you carry it past
-    early_first: [
+      S.go(29.8, { land: 6 }), S.take('日'), S.go(11.2), S.face(-1), S.verb('shine'), S.event('dispel', 3),
       S.go(29.8, { land: 6 }), S.take('日'), S.go(16.5, { land: 3.9 }), S.grabAs('stack'), S.event('forge', 2),
       S.wait(0.8), S.take('早'), S.go(4), S.grabAs('offer'), S.event('win', 3),
+    ],
+    // B: make 早 first; it is light too: shine it on the shade (the goal stone is never spent), then offer it
+    early_first: [
+      S.go(29.8, { land: 6 }), S.take('日'), S.go(16.5, { land: 3.9 }), S.grabAs('stack'), S.event('forge', 2),
+      S.wait(0.8), S.take('早'), S.go(11.2), S.face(-1), S.verb('shine'), S.event('dispel', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   'fruit-field': () => ({
@@ -155,31 +150,31 @@ export const ROUTES = {
     ],
   }),
   'red-earth': () => ({
-    // A: 火 burns the thorns and stays there; 土 on 火: 赤
+    // A: 火 burns the thorns (the verb; it is spent and grows back); 土 on the regrown 火: 赤
     burn_then_red: [
-      S.take('火'), S.go(14.4), S.event('burn', 2), S.grabAs('place'),
-      S.go(24.0, { land: 3 }), S.take('土'), S.go(13.6, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
+      S.take('火'), S.go(14.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.event('regrow', 6),
+      S.go(24.0, { land: 3 }), S.take('土'), S.go(16.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
       S.wait(0.8), S.take('赤'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: 火 left of 土 makes a stove 灶 (not the want) that burns the thorns; then 赤 from the regrown pair
     stove_first: [
       S.go(24.0, { land: 3 }), S.take('土'), S.go(17.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('灶'), S.go(14.4), S.event('burn', 2), S.go(10.4), S.grabAs('place'), S.event('regrow', 6), S.event('regrow', 6),
+      S.wait(0.6), S.take('灶'), S.go(14.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.event('regrow', 6), S.event('regrow', 6),
       S.go(24.0, { land: 3 }), S.take('土'), S.go(16.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
       S.wait(0.8), S.take('赤'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   good: () => ({
-    // A: 子 off the block, set beside 女 on her right: 好, which melts the shade
+    // A: 子 off the block, set beside 女 on her right: 好; shine it on the shade (the goal stone is never spent)
     good: [
       S.go(24.5, { land: 5 }), S.take('子'), S.go(15.5), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('好'), S.go(4), S.event('dispel', 1), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.6), S.take('好'), S.go(10.4), S.face(-1), S.verb('shine'), S.event('dispel', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: 子 on the left first (a dud), then the right side
     dud_first: [
       S.go(24.5, { land: 5 }), S.take('子'), S.go(13.5), S.face(1), S.grabAs('beside'), S.event('dud', 2),
       S.take('子'), S.go(15.5), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('好'), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.6), S.take('好'), S.go(10.4), S.face(-1), S.verb('shine'), S.event('dispel', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   apricot: () => ({
@@ -199,8 +194,8 @@ export const ROUTES = {
   partner: () => ({
     // A: 火 burns the hedge, then 火 right of 人: 伙
     burn_first: [
-      S.go(21.5, { land: 4 }), S.take('火'), S.go(10.4), S.event('burn', 2),
-      S.go(15.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
+      S.go(21.5, { land: 4 }), S.take('火'), S.go(10.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.event('regrow', 6),
+      S.go(21.5, { land: 4 }), S.take('火'), S.go(15.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('伙'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: make 伙 first and leap the low hedge with it
@@ -213,68 +208,68 @@ export const ROUTES = {
     // A: 水 left of 木: 沐, which puts out the flames on the way
     bathe: [
       S.go(31.5, { land: 3 }), S.take('水'), S.go(14.5), S.face(1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('沐'), S.go(4), S.event('douse', 1), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.6), S.take('沐'), S.go(10.9), S.face(-1), S.verb('pour'), S.event('douse', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
-    // B: 木 bridges the gap first, 水 douses the flames, then 沐
+    // B: 木 bridges the gap first, 水 douses the flames (poured, then it grows back), then 沐
     bridge_first: [
       S.go(16.6), S.take('木'), S.go(19.0), S.grabAs('toss', 1), S.event('bridge', 3), S.event('regrow', 6),
-      S.go(31.5, { land: 3 }), S.take('水'), S.go(11.0), S.event('douse', 2),
-      S.go(14.5), S.face(1), S.grabAs('beside'), S.event('forge', 2),
+      S.go(31.5, { land: 3 }), S.take('水'), S.go(11.0), S.face(-1), S.verb('pour'), S.event('douse', 3),
+      S.go(31.5, { land: 3 }), S.take('水'), S.go(14.5), S.face(1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('沐'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   'water-the-tree': () => ({
-    // A: write 水 on the boat, carry it to the flames (they go out), set it left of 木
+    // A: write 水 on the boat, pour it on the flames (spent: the ink is not refunded), write another, set it left of 木
     carry_it: [
-      S.write('水'), S.go(17.0), S.event('douse', 3),
-      S.go(9.5), S.face(1), S.grabAs('beside'), S.event('forge', 2),
+      S.write('水'), S.go(17.0), S.face(-1), S.verb('pour'), S.event('douse', 3),
+      S.ink(), S.write('水'), S.go(9.5), S.face(1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('沐'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
-    // B: throw the written 水 at the flames from across the gap, pick it up again, then 沐
+    // B: throw the written 水 at the flames from across the gap (spent), write another, then 沐
     throw_it: [
       S.go(19.0), S.write('水'), S.grabAs('toss', -1), S.event('douse', 3),
-      S.take('水'), S.go(9.5), S.face(1), S.grabAs('beside'), S.event('forge', 2),
+      S.ink(), S.write('水'), S.go(9.5), S.face(1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('沐'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
-  leaf: ({ w }) => ({
-    // A: clouds up to 十, then 十 right of 口: 叶
+  leaf: () => ({
+    // A: 云 against the pillar up to 十, then 十 right of 口: 叶
     leaf: [
-      S.go(16.8), S.hop(0, { leaps: 5, leapAt: 0.3, steer: (p, x) => p.y > 7.6 ? -1 : cloudSteer(w)(p, x) }), S.go(12.6, { land: 8 }),
+      S.take('云'), S.go(15.4), S.face(-1), S.grabAs('place'), S.hop(-1, { stopAt: 14.5 }), S.until('lifted', ({ p }) => p.y > 7.7, -0.5, 8), S.hop(-1, { stopAt: 13.6 }), S.go(12.6, { land: 8 }),
       S.take('十'), S.go(8.5), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('叶'), S.go(3), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: 十 left of 口 first (a dud), then the right side
     dud_first: [
-      S.go(16.8), S.hop(0, { leaps: 5, leapAt: 0.3, steer: (p, x) => p.y > 7.6 ? -1 : cloudSteer(w)(p, x) }), S.go(12.6, { land: 8 }),
+      S.take('云'), S.go(15.4), S.face(-1), S.grabAs('place'), S.hop(-1, { stopAt: 14.5 }), S.until('lifted', ({ p }) => p.y > 7.7, -0.5, 8), S.hop(-1, { stopAt: 13.6 }), S.go(12.6, { land: 8 }),
       S.take('十'), S.go(6.5), S.face(1), S.grabAs('beside'), S.event('dud', 2),
       S.take('十'), S.go(8.5), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('叶'), S.go(3), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   stove: () => ({
-    // A: 土 right of 火: 灶, which burns the hedge on the way
+    // A: 土 right of 火: 灶; light the hedge with it (the goal stone is never spent)
     stove: [
       S.go(27.5, { land: 4 }), S.take('土'), S.go(15.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('灶'), S.go(4), S.event('burn', 1), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.6), S.take('灶'), S.go(11.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: 土 fills the gap first (a mound), grows back, then 灶
     mound_first: [
       S.go(27.5, { land: 4 }), S.take('土'), S.go(21.4), S.grabAs('toss', -1), S.event('bridge', 3), S.event('regrow', 6),
       S.go(27.5, { land: 4 }), S.take('土'), S.go(15.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('灶'), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.6), S.take('灶'), S.go(11.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   blaze: () => ({
     // A: 火 on 火: 炎, which burns the thorns across the water
     blaze: [
       S.take('火'), S.go(16.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
-      S.wait(0.8), S.take('炎'), S.go(10.4), S.event('burn', 2), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.8), S.take('炎'), S.go(10.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
-    // B: throw a 火 at the thorns (it floats home), then 炎
+    // B: throw a 火 at the thorns (it hits them: a delivery; it is spent and grows back), then 炎
     throw_fire: [
-      S.take('火'), S.go(11.0), S.grabAs('toss', -1), S.event('burn', 3), S.event('thud', 3),
-      S.go(6.0), S.take('火', 8), S.go(16.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
+      S.take('火'), S.go(11.0), S.grabAs('toss', -1), S.event('burn', 3), S.event('regrow', 6),
+      S.take('火', 24.5), S.go(16.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
       S.wait(0.8), S.take('炎'), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
@@ -316,14 +311,14 @@ export const ROUTES = {
     burn: [
       S.take('木'), S.go(16.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('林'), S.go(11.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
-      S.wait(0.8), S.take('焚'), S.go(10.4), S.event('burn', 2), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.8), S.take('焚'), S.go(10.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: 火 burns the low hedge first and waits there; 林 comes to it
     low_hedge_first: [
-      S.take('火'), S.go(23.6), S.event('burn', 2), S.go(20.4), S.grabAs('place'),
+      S.take('火'), S.go(24.6), S.face(-1), S.verb('light'), S.event('burn', 3), S.event('regrow', 6),
       S.take('木', 30.5), S.go(16.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('林'), S.go(19.6, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
-      S.wait(0.8), S.take('焚'), S.go(10.4), S.event('burn', 2), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.6), S.take('林'), S.go(11.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
+      S.wait(0.8), S.take('焚'), S.go(10.4), S.face(-1), S.verb('light'), S.event('burn', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
   drench: () => ({
@@ -331,12 +326,11 @@ export const ROUTES = {
     drench: [
       S.go(22.4), S.take('木'), S.go(16.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
       S.go(30.5, { land: 3 }), S.take('水'), S.go(15.0), S.face(1), S.grabAs('beside'), S.event('forge', 2),
-      S.wait(0.6), S.take('淋'), S.go(10.4), S.event('douse', 2), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.6), S.take('淋'), S.go(10.4), S.face(-1), S.verb('pour'), S.event('douse', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: throw 水 at the flames first
     throw_water: [
-      S.go(30.5, { land: 3 }), S.take('水'), S.go(11.0), S.grabAs('toss', -1), S.event('douse', 3), S.event('thud', 3),
-      S.go(6.0), S.take('水', 8), S.go(12.0), S.grabAs('place'),
+      S.go(30.5, { land: 3 }), S.take('水'), S.go(11.0), S.grabAs('toss', -1), S.event('douse', 3),
       S.go(22.4), S.take('木'), S.go(16.4), S.face(-1), S.grabAs('beside'), S.event('forge', 2),
       S.go(30.5, { land: 3 }), S.take('水'), S.go(15.0), S.face(1), S.grabAs('beside'), S.event('forge', 2),
       S.wait(0.6), S.take('淋'), S.go(4), S.grabAs('offer'), S.event('win', 3),
@@ -346,12 +340,12 @@ export const ROUTES = {
     // A: the tower's 日 on the other: 昌, whose light reaches the shade across the water
     flourish: [
       S.go(24.9, { land: 7 }), S.take('日'), S.go(15.5, { land: 2.9 }), S.grabAs('stack'), S.event('forge', 2),
-      S.wait(0.8), S.take('昌'), S.go(10.4), S.event('dispel', 2), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.8), S.take('昌'), S.go(10.4), S.face(-1), S.verb('shine'), S.event('dispel', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
     // B: drop 日 on 日 from a jump
     drop_on: [
       S.go(24.9, { land: 7 }), S.take('日'), S.go(17.6), S.hop(-1, { steer: (p, x) => p.x < 15.6 ? 0 : x, grabAs: 'drop' }), S.event('forge', 2),
-      S.wait(0.8), S.take('昌'), S.go(4), S.grabAs('offer'), S.event('win', 3),
+      S.wait(0.8), S.take('昌'), S.go(10.4), S.face(-1), S.verb('shine'), S.event('dispel', 3), S.go(4), S.grabAs('offer'), S.event('win', 3),
     ],
   }),
 };

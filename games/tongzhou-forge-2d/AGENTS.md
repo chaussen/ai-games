@@ -3,6 +3,8 @@
 **2026-11-22: an upgrade is planned (docs only so far): read `docs/upgrade/UPGRADE.md` and `docs/upgrade/HANDOFF.md` before changing rules, isles or looks.
 One Stroke (`cut.js`) is obsolete: do not edit or test it (`docs/upgrade/OBSOLETE-ONE-STROKE.md`); the maintained looks are ink and greybox.**
 
+**2026-11-26: level design is being delegated to weaker models: `levels/README.md` (task cards, checker, prompts). Do not lay out isles by hand outside that flow; `isles.js` stays untouched until the INTEGRATE step.**
+
 The side-view greybox of the Positional Forge. Read `README.md`, then `docs/GREYBOX.md`.
 
 - Never import from another game (`games/tongzhou-forge` included); copy and say where from.

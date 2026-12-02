@@ -320,11 +320,14 @@
   jumpEl.innerHTML = btnHTML(BTN.jump);
   let grabMode = '';
   function updateGrab(l) {
-    if (l.mode === grabMode) return;
-    grabMode = l.mode;
+    // the verb (R1) names the act: 泼 pour, 点 light, 照 shine, 砍 chop (docs/upgrade/RULES-SPEC.md §1.1)
+    const key = l.mode + (l.verb ? ':' + l.verb.key : '');
+    if (key === grabMode) return;
+    grabMode = key;
     grabEl.className = 'mode-' + l.mode + (l.mode === 'none' ? ' idle' : '');
     grabEl.dataset.mode = l.mode;
-    grabEl.innerHTML = btnHTML(BTN[l.mode] || BTN.grab);
+    grabEl.dataset.verb = l.verb ? l.verb.key : '';
+    grabEl.innerHTML = btnHTML(l.verb ? [l.verb.cn, l.verb.py, l.verb.en.toUpperCase()] : (BTN[l.mode] || BTN.grab));
   }
 
   // the title card shows only while you stand on the boat; the isle's tip shows once, tap to dismiss
@@ -557,8 +560,18 @@
         if (painted()) fx.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, kind: 'thing', ch: e.ch, g: 0, span: 1 });
         say(B(e.ch) + ' burns the thorns');
         break;
+      // the upgrade's events (docs/upgrade/RULES-SPEC.md §9): one plain line each; the telegraph art is phase 2's
+      case 'react.refused':
+        if (e.by === ME) say(e.why === 'busy' ? 'It is still working on it: wait' : B(e.ch) + ' does nothing to the ' + ((RU.WALLS[e.wall] || {}).name || 'wall'));
+        break;
+      case 'collateral': say(B(e.ch) + ' also ' + (e.result === 'burn' ? 'burns' : e.result === 'wash' ? 'washes away' : e.result === 'chop' ? 'chops' : e.result === 'bury' ? 'buries' : 'ruins') + ' the ' + e.what); break;
+      case 'slide': if (e.id === ME) say(B(e.ch) + ' cannot hold you: only a tree, earth or people can'); break;
+      case 'build': say(B(e.ch) + ' ' + (e.build === 'trunk' ? 'grows up the cliff' : e.build === 'ramp' ? 'raises a slope' : 'rises as a peak')); break;
+      case 'build.fail': say('No room to build here'); break;
+      case 'lift': say(B(e.ch) + ' lifts you'); break;
+      case 'gust': say(B(e.ch) + ' stirs an updraft'); break;
       case 'ouch':
-        if (e.id === ME) { sfx.ouch(); if (seenOuch !== e.wall) { seenOuch = e.wall; say(e.wall === 'flame' ? 'The flames throw you back: they fear water' : 'The thorns throw you back: they fear fire'); } }
+        if (e.id === ME) { sfx.ouch(); if (seenOuch !== e.wall) { seenOuch = e.wall; say(e.wall === 'flame' ? 'The flames throw you back: they fear water' : e.wall === 'embers' ? 'The embers throw you back: water cools them' : 'The thorns throw you back: they fear fire'); } }
         break;
       case 'splash':
         sfx.splash();

@@ -88,6 +88,8 @@ Server (`server.js`): `STEP` 1/60 s, `SNAP_EVERY` 2 (30 snapshots/s), `MAX_CREW`
   ids, spring index. `opt.cells === false` leaves the map out. `restore(s)`: loads the isle if it differs, applies
   profile and knock, and reuses player and stone objects by id (keys starting `_` are the page's and survive). The
   map version `cellsV` goes up with every load, bridge and burnt wall.
+- **Upgrade state (2026-11-25, `../docs/upgrade/RULES-SPEC.md` §11):** the snapshot also carries `reacts[]`, `built[]`, `steams[]`, `gust[]`, `lift[]`, `hedgeS[]`, `bear`, per-stone `committed` / `dlv` / `lift` and per-player `slide`.
+  Map rows still travel only when `cellsV` moves (every reaction that clears or builds cells bumps it; rows now carry `C R D M L W V w e`). Phones only `restore()` and draw; the new events (`react.start`, `react.done`, `react.refused`, `build`, `build.fail`, `slide`, `lift`, `lift.end`, `gust`, `collateral`, `verb`) ride the same `e` list.
 - Events: `bump { id, other }`, `slip { id, other }`, `knock { id, by, s, ch, lost, x, y }`, `knockMode { knock }`,
   `nudge` (now also onto heads).
 

@@ -49,8 +49,9 @@ button { font: inherit; color: inherit; }
 #msg b { font-family: var(--kai); font-weight: 400; font-size: 1.25em; }
 
 /* ---------- the pad: stick bottom-left, JUMP in the bottom-right corner, GRAB beside it ---------- */
-#pad { display: none; }
-html.touch #pad { display: block; }
+#pad { display: block; }
+#stick { display: none; }                /* the stick is for fingers; on a laptop the arrow keys walk */
+html.touch #stick { display: block; }
 #stick {
   position: fixed; left: calc(var(--gap) + 6px); bottom: var(--bot); width: 116px; height: 116px; border-radius: 50%;
   border: 2px solid rgba(42, 38, 34, 0.22); background: rgba(250, 244, 228, 0.28); pointer-events: none;
@@ -82,7 +83,7 @@ html.touch #pad { display: block; }
   border: 2px solid rgba(42, 38, 34, 0.45); background: rgba(250, 244, 228, 0.8); touch-action: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
 }
-html.touch #write { right: calc(var(--gap-r) + 146px); bottom: var(--bot); width: 54px; height: 54px; }
+#write { right: calc(var(--gap-r) + 146px); bottom: var(--bot); width: 54px; height: 54px; }
 /* sideways the feet can stand where it sits upright: there it goes above JUMP instead */
 @media (orientation: landscape) { html.touch #write { right: calc(var(--gap-r) + 6px); bottom: calc(var(--bot) + 76px); } }
 #write .g { font-family: var(--kai); font-weight: 400; font-size: 22px; line-height: 1; }
@@ -133,7 +134,7 @@ html.touch #write { right: calc(var(--gap-r) + 146px); bottom: var(--bot); width
 .wp-tile .no { font-size: 10px; color: var(--coral); }
 .wp-tile.off { border-style: dashed; border-color: var(--line); opacity: .6; cursor: default; }
 .wp-ideas-head { font-size: 12px; color: var(--ink-soft); }
-.wp-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.wp-ideas { display: flex; flex-wrap: wrap; gap: 6px; max-height: 34vh; overflow-y: auto; }
 .wp-idea { display: grid; justify-items: center; min-width: 58px; padding: 3px 6px 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff8ea; cursor: pointer; line-height: 1.1; position: relative; }
 .wp-idea b { font-family: var(--kai); font-weight: 400; font-size: 26px; line-height: 1.1; }
 .wp-idea span { font-size: 11px; font-weight: 600; }
