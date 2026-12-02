@@ -9,7 +9,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T02 | Level loading and world creation | done | level.js validates SPEC §4; sim.js createWorld/addCharacter/removeCharacter/resetWorld/snapshot, grounded+pressed computed at creation; hardening in test/extra | |
 | T03 | Gravity and landing | done | motion.js: vy gravity+clamp, single-unit move, blocked-move + supportBelow helpers; edges as fixed; grounded recomputed each tick. Thin-ledge hardening in test/extra | |
 | T04 | Walking and walls | done | walk.js: WALK_SPEED rounds of 1 unit in id order, direction from inputs (only true counts, both/neither=stand), fixed-only blocking via moveBlockedFixed; edges as walls; no step-up. stress FUZZ_SEEDS=200 PASS | |
-| T05 | Jumping | todo | | |
+| T05 | Jumping | done | jump.js: new press while grounded sets vy=-JUMP_SPEED after gravity, before move; jumpWasDown remembered each tick. motion split into beginVertical(grow)+moveInOrder(|vy| single units). hardening tap-jump in test/extra | |
 | T06 | Input latch, stepper, keyboard | todo | | |
 | T07 | Drawing and the local test page | todo | | PLAYABLE-1: |
 | T08 | Characters and boxes are solid | todo | | |
