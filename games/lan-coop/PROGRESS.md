@@ -13,7 +13,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T06 | Input latch, stepper, keyboard | done | input.js latch(held+ever), stepper.js accumulator(clamp/drop), keyboard.js held-code set + one latch per name. hardening 10k random events model-match in test/extra | |
 | T07 | Drawing and the local test page | done | render.js §8 order+scale+colours+YOU mark; local-app.js frame loop (first frame starts clock, take() only inside ticks), listeners/reset/stop. hardening focus-loss in test/extra | PLAYABLE-1: reached — open npm run serve, http://localhost:8000/local.html |
 | T08 | Characters and boxes are solid | done | walk.js now uses full moveBlocked (bodies block walking too); vertical already lowest-first via fallOrder; supportBelow counts bodies as ground. fixes mid-air/walk overlap from PLAYABLE-1. stress FUZZ_SEEDS=200 PASS | |
-| T09 | Carrying riders | todo | | |
+| T09 | Carrying riders | done | carry.js: supportOf(largest overlapX, fixed-first tie), carryMove moves rider-chain front-first (blocked rider stays w/ its riders); walk.js walker step now carries. fixes mid-air stickiness. hardening five-high column + stress FUZZ_SEEDS=200 PASS | |
 | T10 | Lifting with your head | todo | | PLAYABLE-2: |
 | T11 | Push one light thing | todo | | |
 | T12 | Push strength adds up | todo | | PLAYABLE-3: |
