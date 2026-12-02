@@ -67,16 +67,20 @@ function defaultIds(level) {
   return ids;
 }
 
-import { recomputeGrounded, verticalStep } from './motion.js';
+import { beginVertical, moveInOrder, recomputeGrounded } from './motion.js';
 import { walkStep } from './walk.js';
+import { applyJumps, rememberJump } from './jump.js';
 
 /** Advance the world by exactly one tick. Changes `world` and returns it. */
 export function step(world, inputs = {}) {
   world.tick += 1;
   recomputeGrounded(world);
-  verticalStep(world);
+  const order = beginVertical(world);
+  applyJumps(world, inputs);
+  moveInOrder(world, order);
   walkStep(world, inputs);
   recomputeGrounded(world);
+  rememberJump(world, inputs);
   return world;
 }
 

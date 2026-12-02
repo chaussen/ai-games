@@ -73,11 +73,17 @@ function overlapX(a, b) {
   return hi - lo > 0 ? hi - lo : 0;
 }
 
-/** Apply gravity to one body: vy grows, then the body moves that many single units. */
-function applyGravity(world, body) {
+/** Grow vy by gravity only (no move). Jump presses may override vy before moving. */
+function growGravity(body) {
   body.vy = Math.min(body.vy + GRAVITY, MAX_FALL);
+}
+
+/** Move one body vertically by |vy| single units; blocked -> stop and vy = 0. */
+function moveVertical(world, body) {
+  if (body.vy === 0) return;
   const step = body.vy > 0 ? 1 : -1;
-  for (let moved = 0; moved < body.vy; moved++) {
+  const units = body.vy > 0 ? body.vy : -body.vy;
+  for (let moved = 0; moved < units; moved++) {
     if (moveBlocked(world, body, 0, step, null)) {
       body.vy = 0;
       return;
@@ -104,6 +110,14 @@ export function recomputeGrounded(world) {
   for (const b of [...world.chars, ...world.boxes]) b.grounded = supportBelow(world, b) !== false;
 }
 
-export function verticalStep(world) {
-  for (const body of fallOrder(world)) applyGravity(world, body);
+/** Grow gravity on every body and hand back the move order (jump presses plug in here). */
+export function beginVertical(world) {
+  const order = fallOrder(world);
+  for (const body of order) growGravity(body);
+  return order;
+}
+
+/** Move the bodies in the given order vertically. */
+export function moveInOrder(world, order) {
+  for (const body of order) moveVertical(world, body);
 }
