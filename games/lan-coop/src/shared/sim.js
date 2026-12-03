@@ -3,6 +3,7 @@
 
 import { CHAR_W, CHAR_H } from './constants.js';
 import { overlaps, isOnTopOf } from './geom.js';
+import { recomputePlates } from './plates.js';
 
 /** A character id must be c1..c<maxCharacters>, never repeated. Returns the number in the id. */
 function checkIds(level, ids) {
@@ -57,7 +58,7 @@ export function createWorld(level, options = {}) {
   const supports = [...level.solids, ...world.platforms, ...world.boxes];
   for (const c of world.chars) c.grounded = computeGrounded(c, supports);
   for (const b of world.boxes) b.grounded = computeGrounded(b, supports);
-  for (const p of world.plates) p.pressed = false;
+  recomputePlates(world);
   return world;
 }
 
@@ -74,12 +75,14 @@ import { applyJumps, rememberJump } from './jump.js';
 /** Advance the world by exactly one tick. Changes `world` and returns it. */
 export function step(world, inputs = {}) {
   world.tick += 1;
+  recomputePlates(world);
   recomputeGrounded(world);
   const order = beginVertical(world);
   applyJumps(world, inputs);
   moveInOrder(world, order);
   walkStep(world, inputs);
   recomputeGrounded(world);
+  recomputePlates(world);
   rememberJump(world, inputs);
   return world;
 }
