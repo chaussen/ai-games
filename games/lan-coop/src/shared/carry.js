@@ -50,19 +50,28 @@ export function liftChain(world, roots) {
   return members;
 }
 
+/** Ids of a moving chain plus the ids that move themselves, so neither blocks the other. */
+function chainIds(chain, notRiders) {
+  const ids = new Set();
+  for (const m of chain) ids.add(m.id);
+  if (notRiders) for (const id of notRiders) ids.add(id);
+  return ids;
+}
+
 /** Move `base` by d in x, carrying its whole rider chain front-first. A blocked rider stays, and so do riders above it. */
-export function carryMove(world, base, d) {
-  if (moveBlocked(world, base, d, 0, null)) return false;
+/** `notRiders` (ids, or null): bodies that move themselves, so they are not riders here (section 6.5/6.6). */
+export function carryMove(world, base, d, notRiders) {
+  if (moveBlocked(world, base, d, 0, notRiders)) return false;
   base.x += d;
   // Riders move front-first: for d=1 largest x first, for d=-1 smallest x first.
   const chain = [base];
-  const movedSet = new Set();
   for (let i = 0; i < chain.length; i++) {
     const on = chain[i];
     const riders = ridersOf(world, on);
     riders.sort((a, b) => d === 1 ? b.x - a.x : a.x - b.x);
     for (const r of riders) {
-      if (!moveBlocked(world, r, d, 0, new Set([base].concat(chain).map((m) => m.id)))) {
+      if (notRiders && notRiders.has(r.id)) continue;
+      if (!moveBlocked(world, r, d, 0, chainIds(chain, notRiders))) {
         r.x += d;
         chain.push(r);
       }

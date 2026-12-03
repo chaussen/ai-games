@@ -3,7 +3,7 @@
 
 import { WALK_SPEED } from './constants.js';
 import { carryMove } from './carry.js';
-import { pushGroup } from './push.js';
+import { pushGroup, memberIds } from './push.js';
 
 /** Direction a character walks this tick: 1 right, -1 left, or 0 for none. Only the value true counts. */
 export function walkDir(input) {
@@ -15,10 +15,11 @@ export function walkDir(input) {
   return 0;
 }
 
-/** Move every member of a group 1 unit, front first, so each carries its own riders. */
+/** Move every member 1 unit, front first, so each carries its own riders. A member never rides another member. */
 function moveGroup(world, members, d) {
+  const ids = memberIds(members);
   const order = members.slice().sort((a, b) => (d === 1 ? b.x - a.x : a.x - b.x));
-  for (const m of order) carryMove(world, m, d);
+  for (const m of order) carryMove(world, m, d, ids);
 }
 
 /** WALK_SPEED rounds. Each round, walking characters try one unit in id order with their push group. */
