@@ -17,7 +17,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T10 | Lifting with your head | done | motion.js riseWithChain (liftChain from carry.js; check all members first, if any blocked by fixed move none, rising body vy=0); descent keeps contact via touching-not-overlapping. hardening stress FUZZ_SEEDS=200 PASS | PLAYABLE-2: reached — jump lifts stacks/boxes on your head; open npm run serve |
 | T11 | Push one light thing | done | push.js: pushGroup returns the movers (walker + one light thing directly ahead = weight-1 box or not-walking character) only if that thing has nothing directly ahead, else null; walk.js moves the set front-first via carryMove and marks members as moved for the round. Hardening: box shuttled between two walls 20x in test/extra/push.test.js; stress PASS | |
 | T12 | Push strength adds up | done | push.js group = Ahead + Helpers to a fixpoint (any fixed thing ahead of any member blocks all); strength = members walking d x CHAR_PUSH vs load (box weight, IDLE_CHAR_LOAD, OPPOSING_CHAR_LOAD), move with member ids ignored else nobody; carryMove takes notRiders ids so a walking rider that joins as a member moves once. hardening test/extra/push_table.test.js = 44 subtests, one per SPEC 6.5 table row x both directions x ids reversed; stress PASS | PLAYABLE-3: |
-| T13 | Floor plates | todo | | |
+| T13 | Floor plates | done | plates.js: `pressed` = any character or box overlaps (touching edges false); computed at creation, step 2 and end of tick; plates never block. hardening snapshot-per-tick in test/extra | |
 | T14 | Moving platforms | todo | | |
 | T15 | Platforms carry riders | todo | | PLAYABLE-4: |
 | T16 | Jump forgiveness | todo | | |
