@@ -19,7 +19,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T12 | Push strength adds up | done | push.js group = Ahead + Helpers to a fixpoint (any fixed thing ahead of any member blocks all); strength = members walking d x CHAR_PUSH vs load (box weight, IDLE_CHAR_LOAD, OPPOSING_CHAR_LOAD), move with member ids ignored else nobody; carryMove takes notRiders ids so a walking rider that joins as a member moves once. hardening test/extra/push_table.test.js = 44 subtests, one per SPEC 6.5 table row x both directions x ids reversed; stress PASS | PLAYABLE-3: |
 | T13 | Floor plates | done | plates.js: `pressed` = any character or box overlaps (touching edges false); computed at creation, step 2 and end of tick; plates never block. hardening snapshot-per-tick in test/extra | |
 | T14 | Moving platforms | done | platforms.js: target `to` if any linked plate pressed else `from`; up to `speed` single units per tick, level order; stops before overlapping a solid, another platform or any body (riders come T15). stress PASS | |
-| T15 | Platforms carry riders | todo | | PLAYABLE-4: |
+| T15 | Platforms carry riders | done | platforms.js: up lifts the whole chain all-or-nothing (fixed stops it), down moves riders bottom-first, sideways carries riders front-first from the support tree; a blocked rider stays while the platform continues; never overlaps a body. PLAYABLE-4 ready. stress PASS + two-platform/three-character extra test | |
 | T16 | Jump forgiveness | todo | | |
 | T17 | Playground stress and feel | todo | | PLAYABLE-5, **GATE P1**: |
 | T18 | Message checking | todo | | |
