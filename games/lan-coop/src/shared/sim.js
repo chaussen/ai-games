@@ -4,6 +4,7 @@
 import { CHAR_W, CHAR_H } from './constants.js';
 import { overlaps, isOnTopOf } from './geom.js';
 import { recomputePlates } from './plates.js';
+import { movePlatforms } from './platforms.js';
 
 /** A character id must be c1..c<maxCharacters>, never repeated. Returns the number in the id. */
 function checkIds(level, ids) {
@@ -76,6 +77,7 @@ import { applyJumps, rememberJump } from './jump.js';
 export function step(world, inputs = {}) {
   world.tick += 1;
   recomputePlates(world);
+  movePlatforms(world);
   recomputeGrounded(world);
   const order = beginVertical(world);
   applyJumps(world, inputs);
