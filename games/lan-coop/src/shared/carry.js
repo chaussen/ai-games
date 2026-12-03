@@ -25,14 +25,11 @@ export function supportOf(world, body) {
   return best === null ? false : best.thing;
 }
 
-/** Bodies that ride directly on the given body (its riders), found from positions BEFORE moving. */
-function ridersOf(world, base) {
-  const list = [];
-  for (const b of [...world.chars, ...world.boxes]) {
-    if (b === base) continue;
-    if (supportOf(world, b) === base) list.push(b);
-  }
-  return list;
+/** Every body's support, decided once, before anything moves (section 6.6 step 1). */
+function supportMap(world) {
+  const map = new Map();
+  for (const b of [...world.chars, ...world.boxes]) map.set(b, supportOf(world, b));
+  return map;
 }
 
 /** Every body resting directly or indirectly on the roots (the lift chain). Any weight. */
@@ -62,20 +59,21 @@ function chainIds(chain, notRiders) {
 /** `notRiders` (ids, or null): bodies that move themselves, so they are not riders here (section 6.5/6.6). */
 export function carryMove(world, base, d, notRiders) {
   if (moveBlocked(world, base, d, 0, notRiders)) return false;
+  const support = supportMap(world);
   base.x += d;
   // Riders move front-first: for d=1 largest x first, for d=-1 smallest x first.
   const chain = [base];
   for (let i = 0; i < chain.length; i++) {
     const on = chain[i];
-    const riders = ridersOf(world, on);
+    const riders = [...world.chars, ...world.boxes].filter(
+      (b) => b !== on && support.get(b) === on && !(notRiders && notRiders.has(b.id)),
+    );
     riders.sort((a, b) => d === 1 ? b.x - a.x : a.x - b.x);
     for (const r of riders) {
-      if (notRiders && notRiders.has(r.id)) continue;
       if (!moveBlocked(world, r, d, 0, chainIds(chain, notRiders))) {
         r.x += d;
         chain.push(r);
       }
-      // a blocked rider simply stays; its own riders will find it still there and also stay.
     }
   }
   return true;
