@@ -15,7 +15,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T08 | Characters and boxes are solid | done | walk.js now uses full moveBlocked (bodies block walking too); vertical already lowest-first via fallOrder; supportBelow counts bodies as ground. fixes mid-air/walk overlap from PLAYABLE-1. stress FUZZ_SEEDS=200 PASS | |
 | T09 | Carrying riders | done | carry.js: supportOf(largest overlapX, fixed-first tie), carryMove moves rider-chain front-first (blocked rider stays w/ its riders); walk.js walker step now carries. fixes mid-air stickiness. hardening five-high column + stress FUZZ_SEEDS=200 PASS | |
 | T10 | Lifting with your head | done | motion.js riseWithChain (liftChain from carry.js; check all members first, if any blocked by fixed move none, rising body vy=0); descent keeps contact via touching-not-overlapping. hardening stress FUZZ_SEEDS=200 PASS | PLAYABLE-2: reached — jump lifts stacks/boxes on your head; open npm run serve |
-| T11 | Push one light thing | todo | | |
+| T11 | Push one light thing | done | push.js: pushGroup returns the movers (walker + one light thing directly ahead = weight-1 box or not-walking character) only if that thing has nothing directly ahead, else null; walk.js moves the set front-first via carryMove and marks members as moved for the round. Hardening: box shuttled between two walls 20x in test/extra/push.test.js; stress PASS | |
 | T12 | Push strength adds up | todo | | PLAYABLE-3: |
 | T13 | Floor plates | todo | | |
 | T14 | Moving platforms | todo | | |
