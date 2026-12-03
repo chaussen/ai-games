@@ -20,7 +20,7 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T13 | Floor plates | done | plates.js: `pressed` = any character or box overlaps (touching edges false); computed at creation, step 2 and end of tick; plates never block. hardening snapshot-per-tick in test/extra | |
 | T14 | Moving platforms | done | platforms.js: target `to` if any linked plate pressed else `from`; up to `speed` single units per tick, level order; stops before overlapping a solid, another platform or any body (riders come T15). stress PASS | |
 | T15 | Platforms carry riders | done | platforms.js: up lifts the whole chain all-or-nothing (fixed stops it), down moves riders bottom-first, sideways carries riders front-first from the support tree; a blocked rider stays while the platform continues; never overlaps a body. PLAYABLE-4 ready. stress PASS + two-platform/three-character extra test | |
-| T16 | Jump forgiveness | todo | | |
+| T16 | Jump forgiveness | done | jump.js: new press sets buffer=JUMP_BUFFER_TICKS (else counts down), grounded sets coyote=COYOTE_TICKS (else counts down); jump when buffer>0 and (grounded or coyote>0), then both cleared. T05 file re-run alone: PASS | |
 | T17 | Playground stress and feel | todo | | PLAYABLE-5, **GATE P1**: |
 | T18 | Message checking | todo | | |
 | T19 | Players and characters | todo | | |
