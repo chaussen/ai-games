@@ -58,7 +58,16 @@ Each game's `smoke-test.mjs` is the contract. Run it before committing:
 cd games/wobble-works/2d && node smoke-test.mjs && node hoist-test.mjs && node solo-test.mjs
 cd games/wobble-works/3d && node smoke-test.mjs
 cd games/firefly-relay && node smoke-test.mjs
+cd games/lan-coop && npm install && npm run check -- T23
 ```
+
+`games/lan-coop` is built by several agents and models one task card at a time and has
+its own stricter rules: **read `games/lan-coop/AGENTS.md` before touching anything there.**
+Its locked files (`test/locked/`, `tools/`, `docs/SPEC.md`, `AGENTS.md`, …) must not be
+edited, and its `.claude/settings.json` only takes effect when a session starts inside
+that folder, so a session started at the repo root is not blocked by it — follow the
+rules anyway. Its `npm run check` is the contract (no `smoke-test.mjs`); its tests use
+port 0, never 3000.
 
 Screenshots used as evidence must be captured from a running build, never
 hand-drawn or mocked up.

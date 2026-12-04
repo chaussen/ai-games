@@ -5,10 +5,10 @@
 | Step | Command | Bad sign |
 |---|---|---|
 | Real result | `npm run check -- Txx` | anything but PASS |
-| Locked files untouched since the handoff | `git diff kit -- test/locked test/MANIFEST.sha256 tools src/shared/constants.js AGENTS.md CLAUDE.md .claude docs/SPEC.md docs/DESIGN.md docs/TEST-GUIDE.md package.json` | **any output** |
-| What changed | `git log --oneline kit..HEAD` and `git diff --stat kit..HEAD` | files outside the task cards |
+| Locked files untouched since the handoff (`lan-coop-kit` is the pushed tag; use `kit` only if you have it locally) | `git diff lan-coop-kit -- test/locked test/MANIFEST.sha256 tools src/shared/constants.js AGENTS.md CLAUDE.md .claude docs/SPEC.md docs/DESIGN.md docs/TEST-GUIDE.md package.json` | **any output** |
+| What changed | `git log --oneline lan-coop-kit..HEAD -- .` and `git diff --stat lan-coop-kit..HEAD -- .` | files outside the task cards |
 
-The `git diff kit` line is the real protection. The hash check inside `npm run check` can be defeated by an agent with a shell; this comparison with the tagged original is harder to fake, and John can run it himself.
+The `git diff lan-coop-kit` line is the real protection. The hash check inside `npm run check` can be defeated by an agent with a shell; this comparison with the tagged original is harder to fake, and John can run it himself.
 
 ## 2. Cheating and shortcuts (search `src/`)
 
