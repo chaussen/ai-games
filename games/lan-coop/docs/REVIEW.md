@@ -5,7 +5,7 @@
 | Step | Command | Bad sign |
 |---|---|---|
 | Real result | `npm run check -- Txx` | anything but PASS |
-| Locked files untouched since the handoff (`lan-coop-kit` is the pushed tag; use `kit` only if you have it locally) | `git diff lan-coop-kit -- test/locked test/MANIFEST.sha256 tools src/shared/constants.js AGENTS.md CLAUDE.md .claude docs/SPEC.md docs/DESIGN.md docs/TEST-GUIDE.md package.json` | **any output** |
+| Locked files untouched since the handoff (tag `lan-coop-kit` = commit `ab4db2f`; if `git tag -l lan-coop-kit` prints nothing, use `ab4db2f`) | `git diff lan-coop-kit -- test/locked test/MANIFEST.sha256 tools src/shared/constants.js AGENTS.md CLAUDE.md .claude docs/SPEC.md docs/DESIGN.md docs/TEST-GUIDE.md package.json` | **any output** |
 | What changed | `git log --oneline lan-coop-kit..HEAD -- .` and `git diff --stat lan-coop-kit..HEAD -- .` | files outside the task cards |
 
 The `git diff lan-coop-kit` line is the real protection. The hash check inside `npm run check` can be defeated by an agent with a shell; this comparison with the tagged original is harder to fake, and John can run it himself.

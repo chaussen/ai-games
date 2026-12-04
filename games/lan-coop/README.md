@@ -24,7 +24,7 @@ It was built as a handoff kit: tests, rules and task cards that let coding agent
 1. Install **Node 20.11 or newer** and **git**.
 2. Unzip. Open a terminal in the `lan-coop` folder.
 3. `npm install`, then `npm run doctor`.
-4. Do **T00** yourself or give it to the coder. It saves the untouched kit with the git tag `kit`. In this repo the untouched kit is commit `ab4db2f`, pushed as tag **`lan-coop-kit`** (a local `kit` tag is not on GitHub, so other clones and cloud sessions must use `lan-coop-kit`).
+4. Do **T00** yourself or give it to the coder. It saves the untouched kit with the git tag `kit`. In this repo the untouched kit is commit `ab4db2f`, to be pushed as tag **`lan-coop-kit`** (`git tag lan-coop-kit ab4db2f && git push origin lan-coop-kit`). A local `kit` tag is not on GitHub, so other clones and cloud sessions use `lan-coop-kit`, or the commit `ab4db2f` if the tag is not there yet.
 
 ## Your routine for each task
 

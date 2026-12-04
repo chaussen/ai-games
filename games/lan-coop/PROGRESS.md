@@ -33,4 +33,4 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 
 | Date | After | By | Result |
 |---|---|---|---|
-| 2026-12-04 | T23 (before GATE P2) | fresh strong-model review session | `docs/REVIEW-P2.md`: no cheating, no locked-file changes. Fixed: invisible weight label and wrong-colour YOU marker (render), misleading startup errors (server.js), join could throw out of a socket handler (session), level validation gaps, duplicated support/blocking code moved into `src/shared/world.js`. Locked `tools/check.mjs` monorepo WARN bug left for John (patch in the review). check + stress PASS |
+| 2026-12-04 | T23 (before GATE P2) | fresh strong-model review session | `docs/REVIEW-P2.md`: no cheating, no locked-file changes. Fixed: invisible weight label and wrong-colour YOU marker (render), misleading startup errors (server.js), join could throw out of a socket handler (session), level validation gaps, duplicated support/blocking code moved into `src/shared/world.js`. Left for John: locked `tools/check.mjs` monorepo WARN bug (patch in the review) and pushing tag `lan-coop-kit` = `ab4db2f`. check + stress PASS |
