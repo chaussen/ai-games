@@ -1,5 +1,7 @@
 // Level loading and checking. Task T02. Contract: docs/SPEC.md section 4.
 
+import { overlaps as hit } from './geom.js';
+
 export class LevelError extends Error {
   constructor(message) {
     super(message);
@@ -20,23 +22,34 @@ function requireShape(data) {
   const max = data.maxCharacters;
   if (!isInt(min) || !isInt(max) || min < 1) throw new LevelError('minCharacters below 1');
   if (min > max) throw new LevelError('minCharacters above maxCharacters');
+  if (!isInt(data.width) || !isInt(data.height) || data.width <= 0 || data.height <= 0) {
+    throw new LevelError('level width and height must be positive integers');
+  }
   if (data.spawns.length < max) throw new LevelError('too few spawn points for maxCharacters');
+  for (const s of data.spawns) {
+    if (typeof s !== 'object' || s === null || !isInt(s.x) || !isInt(s.y)) throw new LevelError('spawn has a non-integer position');
+  }
 }
 
 function isInt(v) {
   return Number.isInteger(v);
 }
 
-/** Per-object numeric checks. `kind` selects which fields must be integers and positive sizes. */
-function requireFields(obj, id, sizes, weights, speeds) {
-  const intFields = ['x', 'y', 'w', 'h'];
-  if (sizes) intFields.push('w', 'h');
+/** Integer position and positive integer size; boxes also need an integer weight of 1 or more. */
+function requireFields(obj, id, isBox) {
   for (const f of ['x', 'y', 'w', 'h']) {
     if (!isInt(obj[f])) throw new LevelError(`${id} has a non-integer size or position`);
   }
   if (obj.w <= 0 || obj.h <= 0) throw new LevelError(`${id} has zero or negative width or height`);
-  if (weights && (!isInt(obj.weight) || obj.weight < 1)) throw new LevelError(`${id} box weight below 1`);
-  if (speeds && !isInt(obj.speed)) throw new LevelError(`${id} has a non-integer speed`);
+  if (isBox && (!isInt(obj.weight) || obj.weight < 1)) throw new LevelError(`${id} box weight below 1`);
+}
+
+/** A platform's endpoints must be {x,y} objects and its plates a list, before anything reads them. */
+function requirePlatformShape(p) {
+  for (const key of ['from', 'to']) {
+    if (typeof p[key] !== 'object' || p[key] === null) throw new LevelError(`${p.id} is missing its ${key} point`);
+  }
+  if (!Array.isArray(p.plates)) throw new LevelError(`${p.id} plates must be a list`);
 }
 
 /** The platform endpoint rectangle for `key` ("from" or "to"). */
@@ -52,6 +65,7 @@ export function parseLevel(data) {
   const seen = new Set();
   for (const key of ['solids', 'boxes', 'plates', 'platforms']) {
     for (const obj of level[key]) {
+      if (typeof obj !== 'object' || obj === null) throw new LevelError(`level ${key} has an entry that is not an object`);
       const id = obj.id;
       if (typeof id !== 'string' || RESERVED.test(id)) throw new LevelError(`id ${id} is reserved for characters`);
       if (seen.has(id)) throw new LevelError(`duplicate id ${id}`);
@@ -61,9 +75,10 @@ export function parseLevel(data) {
 
   // integer + size checks, per object.
   for (const key of ['solids', 'boxes', 'plates']) {
-    for (const obj of level[key]) requireFields(obj, obj.id, true, key === 'boxes', false);
+    for (const obj of level[key]) requireFields(obj, obj.id, key === 'boxes');
   }
   for (const p of level.platforms) {
+    requirePlatformShape(p);
     if (!isInt(p.w) || !isInt(p.h) || p.w <= 0 || p.h <= 0) throw new LevelError(`${p.id} platform bad size`);
     if (!isInt(p.from.x) || !isInt(p.from.y) || !isInt(p.to.x) || !isInt(p.to.y)) {
       throw new LevelError(`${p.id} has a non-integer endpoint`);
@@ -121,8 +136,4 @@ function requireInside(r, id, width, height) {
   if (r.x < 0 || r.y < 0 || r.x + r.w > width || r.y + r.h > height) {
     throw new LevelError(`${id} is outside the world`);
   }
-}
-
-function hit(a, b) {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }

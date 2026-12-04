@@ -30,7 +30,13 @@ export function join(session, clientId) {
   for (let n = 1; n <= session.level.maxCharacters; n++) {
     const id = `c${n}`;
     if (used.has(id)) continue;
-    addCharacter(session.world, id);
+    // addCharacter throws when every spawn column is filled to the top; that player is told "full"
+    // instead of the exception escaping a socket handler and stopping the host for everyone.
+    try {
+      addCharacter(session.world, id);
+    } catch (noRoom) {
+      return null;
+    }
     session.players.set(clientId, { charId: id, latch: createInputLatch() });
     return id;
   }

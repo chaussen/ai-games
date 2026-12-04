@@ -9,6 +9,8 @@ const PLAT_FILL = '#6c6c74';
 const PLATE_OFF = '#8a8a92';
 const PLATE_ON = '#d14d3a';
 const BOX_FILL = '#b08a5e';
+const BOX_TEXT = '#1b1d23';  // dark on the light box, so the weight can be read
+const YOU_MARK = '#ffffff'; // one colour for the YOU outline and label, never a character colour
 
 /** Scale a rect {x,y,w,h} into [x,y,w,h] pixels. */
 function px(r) {
@@ -41,6 +43,10 @@ export function render(ctx, level, state, options = {}) {
     ctx.fillStyle = BOX_FILL;
     ctx.fillRect(...px(b));
     if (b.weight > 1) {
+      ctx.fillStyle = BOX_TEXT;
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillText(String(b.weight), (b.x + b.w / 2) * S, (b.y + b.h / 2) * S);
     }
   }
@@ -53,7 +59,13 @@ export function render(ctx, level, state, options = {}) {
     for (const c of state.chars) {
       if (c.id !== options.you) continue;
       const [x, y, w, h] = px(c);
+      ctx.strokeStyle = YOU_MARK;
+      ctx.lineWidth = 2;
       ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = YOU_MARK;
+      ctx.font = 'bold 14px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
       ctx.fillText('YOU', x + w / 2, y - 4);
     }
   }
