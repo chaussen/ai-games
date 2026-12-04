@@ -45,10 +45,11 @@ Not testable here (John, T-LAN): guest or school Wi-Fi isolation, firewall promp
 | `src/shared/geom.js` | rectangle questions | T01 |
 | `src/shared/level.js` | check and load levels | T02 |
 | `src/shared/sim.js` | public door to the physics; tick order | T02–T16 |
-| `src/shared/world.js` *(suggested)* | what is fixed, blocked, below, supporting | T03– |
-| `src/shared/motion.js` *(suggested)* | gravity, jump, vertical motion, lifting | T03, T05, T10, T16 |
-| `src/shared/push.js`, `carry.js` *(suggested)* | walking, push group, riders | T04, T08–T12 |
-| `src/shared/platforms.js` *(suggested)* | plates and platforms | T13–T15 |
+| `src/shared/world.js` | **the one copy** of: bodies list, fixed things, `moveBlocked`, `supportOf`, `supportMap`, `liftChain`, `walkDir`. Never copy these into another file; import them | T03– (gathered here at the P2 review) |
+| `src/shared/motion.js` | gravity, fall order, vertical motion, lifting | T03, T10 |
+| `src/shared/jump.js` | jump, buffer, coyote | T05, T16 |
+| `src/shared/walk.js`, `push.js`, `carry.js` | walking rounds, push group, riders | T04, T08–T12 |
+| `src/shared/plates.js`, `platforms.js` | plates and platforms | T13–T15 |
 | `src/shared/input.js`, `stepper.js` | tap-safe input; fixed tick rate | T06 |
 | `src/client/keyboard.js`, `render.js`, `local-app.js` | local page | T06, T07 |
 | `src/server/protocol.js`, `session.js`, `static.js`, `lan-urls.js` | host logic without sockets | T18–T20 |
@@ -91,6 +92,22 @@ Not testable here (John, T-LAN): guest or school Wi-Fi isolation, firewall promp
 |---|---|---|
 | P1 | T17 | John approves the feel. **No T18 before this** |
 | P2 | T23 | T-LAN and T-Toy both GO (`docs/PLAYTEST.md`). **No level or helper work before this** |
+
+## Lessons for writing the P3 kit (from the GATE P2 review, `docs/REVIEW-P2.md`)
+
+Build these in when the P3 task cards are written. The P2 kit had each of these problems, and nothing caught them.
+
+| # | Put into the P3 kit | Why |
+|---|---|---|
+| 1 | `tools/check.mjs`: strip `git rev-parse --show-prefix` from `git status` paths and limit status to `-- .` (patch in REVIEW-P2 #9) | In this monorepo the changed-files WARN fired on every task, so agents learned to ignore it |
+| 2 | Push the kit tag to GitHub as `lan-coop-p3-kit` from John's own machine, right after sealing | `kit` was only local, and cloud sessions cannot push tags, so nobody else could run the locked-file `git diff` |
+| 3 | First line of every prompt: `cd games/lan-coop` | `.claude/settings.json` and the nested `CLAUDE.md` apply only to a session started in this folder |
+| 4 | PLAYABLE cards: the hardening list includes "screenshot from a real browser (Playwright is installed in cloud sessions), attached to the report" | Fake-canvas tests passed while the weight label was invisible and YOU had the wrong colour |
+| 5 | Every gate row: the next card says "check the gate's Playtest cell is filled, else stop" | T18 was committed while P1 still said "waiting on John" |
+| 6 | Commit trailer `Agent: <harness>/<model>` | Two git identities said nothing about which model built what |
+| 7 | New world questions go in `world.js`; a card that needs a helper says "import from world.js" | Duplicated helpers drifted silently until the review merged them |
+| 8 | A reviewer spot-checks one hardening claim per task against the code | The T17 note claimed something the code didn't do |
+| 9 | `levels/*.json` written by hand get a `parseLevel` test in the same task | P3 is the first stage with authored levels; P2's validation had gaps |
 
 ## Later stages (not part of this handoff)
 

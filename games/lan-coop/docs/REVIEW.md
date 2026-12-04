@@ -40,6 +40,16 @@ Red-flag phrases in code or notes: "intended solution", "players must stack", "g
 | 4 | A broken, huge or hostile message, or a strange web address | the game goes on; no private file is served |
 | 5 | A player leaves, or a fifth tries to join, while characters are stacked or riding a lift | others fall naturally; nothing overlaps or crashes |
 
-## 5. Quality
+## 5. What tests miss (found at the GATE P2 review, `docs/REVIEW-P2.md`)
+
+| Check | How |
+|---|---|
+| Can a person read the screen? | Screenshot from a real browser (`npm run serve` or `npm start` + Playwright). Fake-canvas tests do not see colours |
+| Does each PROGRESS note match the code? | Pick one claim per task and find it in `src/` |
+| One copy of each world question | `grep -n "function supportOf\|function moveBlocked\|function liftChain" src/shared` prints only `world.js` |
+| Gates respected | the first commit of the task after a gate is later than the gate's Playtest entry |
+| Commits say who built them | `Agent:` trailer present |
+
+## 6. Quality
 
 Files under 200 lines, functions under about 40, names that match SPEC words, no leftover debug output. Report simplifications that keep every test passing.

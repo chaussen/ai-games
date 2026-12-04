@@ -2,6 +2,10 @@
 
 Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** column.
 
+> **STOP: there is no task to build.** T00–T23 are done. The next step is **GATE P2** (John's four-computer playtest, `docs/PLAYTEST.md`).
+> A coding session must not start P3 work (key, door, falls, levels, bot) or "improve" anything. Report "nothing to do: waiting on GATE P2" and stop.
+> P3 starts only when John adds new task cards and rows here.
+
 | Task | Title | Status | Notes | Playtest (John) |
 |---|---|---|---|---|
 | T00 | Check the kit and start git | done | doctor PASS; kit committed in the ai-games repo, tag `kit`; saw T01 fail as expected | |

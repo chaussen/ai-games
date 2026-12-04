@@ -2,10 +2,16 @@
 
 Use a **new session** for each. Replace `Txx`.
 
+Every prompt starts with `cd games/lan-coop` (cloud sessions and repo-root sessions start one level up, where this folder's `CLAUDE.md` and `.claude/settings.json` do not apply). Every commit ends with a trailer line `Agent: <harness>/<model>`.
+
 ## 1. Build one task
 
 ```
-Read AGENTS.md, then PROGRESS.md, then tasks/Txx.md and only the docs/SPEC.md sections it lists.
+cd games/lan-coop. Read AGENTS.md, then PROGRESS.md, then tasks/Txx.md and only the docs/SPEC.md sections it lists.
+If PROGRESS.md says STOP, or the Playtest cell of the last PLAYABLE/GATE row before Txx is empty, stop and say so.
+Until tools/check.mjs is patched (docs/REVIEW-P2.md #9), its "changed but not part of Txx" WARN lists every changed file
+with a games/lan-coop/ prefix; check the list yourself and explain only files that really are outside the card.
+Shared physics questions (blocked, support, lift chain, walk direction) live once in src/shared/world.js: import, never copy.
 Do task Txx and nothing else. Work test-first: run the rung commands one at a time.
 You are finished only when `npm run check -- Txx` prints RESULT: PASS Txx after your last edit,
 the Hardening list is done, PROGRESS.md is updated and the work is committed.
@@ -31,8 +37,9 @@ Report each round: situation, expectation, result. Do not add features. Finding 
 ## 3. Fresh reviewer (after every PLAYABLE task; use your strongest available model)
 
 ```
-You are reviewing, not building. Do not edit files under src/.
+cd games/lan-coop. You are reviewing, not building. Do not edit files under src/.
 Read AGENTS.md, docs/REVIEW.md and follow it for all work since the last reviewed task, up to Txx.
+Also: run the page in a real browser if you can (Playwright) and look at a screenshot; check one PROGRESS hardening claim per task against the code.
 Give findings ranked: must fix / should fix / note. For each: file, what input or situation goes wrong, and the SPEC line.
 ```
 
