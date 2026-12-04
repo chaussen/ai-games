@@ -41,6 +41,7 @@ export async function createGameServer(options = {}) {
   });
 
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MESSAGE_CHARS });
+  wss.on('error', () => {});
   const clients = new Set();
   let nextClient = 0;
 

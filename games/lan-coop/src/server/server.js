@@ -10,15 +10,18 @@ const levelPath = fileURLToPath(new URL('../../levels/playground.json', import.m
 
 try {
   const host = await createGameServer({ levelPath, port, autoTick: true });
-  console.log(`Listening on port ${host.port}`);
-  console.log(`On this computer:  http://localhost:${host.port}/`);
+  const lines = [
+    `Listening on port ${host.port}`,
+    `On this computer:  http://localhost:${host.port}/`,
+  ];
   const urls = lanUrls(os.networkInterfaces(), host.port);
   if (urls.length === 0) {
-    console.log('No network was found, so other computers cannot join.');
+    lines.push('No network was found, so other computers cannot join.');
   } else {
-    console.log('Other computers on the same network:');
-    for (const url of urls) console.log(`  ${url}`);
+    lines.push('Other computers on the same network:');
+    for (const url of urls) lines.push(`  ${url}`);
   }
+  console.log(lines.join('\n'));
 } catch (error) {
   console.error(`Could not start on port ${port}: the port is already in use.`);
   process.exitCode = 1;
