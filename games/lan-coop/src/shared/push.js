@@ -3,8 +3,7 @@
 // Contract: docs/SPEC.md section 6.5 (rows T11/T12) and section 3.
 
 import { isDirectlyAhead } from './geom.js';
-import { fixedThings, moveBlocked } from './motion.js';
-import { walkDir } from './walk.js';
+import { bodiesOf, fixedThings, moveBlocked, walkDir } from './world.js';
 import { CHAR_PUSH, IDLE_CHAR_LOAD, OPPOSING_CHAR_LOAD } from './constants.js';
 
 /** Fixed things and bodies touching a body's side in direction d, from positions before any move. */
@@ -12,7 +11,7 @@ function aheadOf(world, body, d) {
   let fixed = 0;
   const bodies = [];
   for (const f of fixedThings(world)) if (isDirectlyAhead(body, f, d)) fixed++;
-  for (const b of [...world.chars, ...world.boxes]) {
+  for (const b of bodiesOf(world)) {
     if (b !== body && isDirectlyAhead(body, b, d)) bodies.push(b);
   }
   return { fixed, bodies };

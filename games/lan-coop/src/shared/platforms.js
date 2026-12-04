@@ -2,9 +2,7 @@
 // T14: stop rather than crush. T15: carry the riders, never overlap them.
 
 import { isOnTopOf, overlaps } from './geom.js';
-import { supportOf, liftChain } from './carry.js';
-
-const bodies = (world) => [...world.chars, ...world.boxes];
+import { bodiesOf as bodies, supportOf, liftChain } from './world.js';
 
 function platePressed(world, id) {
   const plate = world.plates.find((p) => p.id === id);

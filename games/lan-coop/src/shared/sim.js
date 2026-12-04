@@ -2,9 +2,13 @@
 // You may split the inside into other files in src/shared/. Contract: docs/SPEC.md sections 5 and 6.
 
 import { CHAR_W, CHAR_H } from './constants.js';
-import { overlaps, isOnTopOf } from './geom.js';
+import { overlaps } from './geom.js';
 import { recomputePlates } from './plates.js';
 import { movePlatforms } from './platforms.js';
+import { beginVertical, moveInOrder, recomputeGrounded } from './motion.js';
+import { walkStep } from './walk.js';
+import { applyJumps, rememberJump } from './jump.js';
+import { bodiesOf, supportOf } from './world.js';
 
 /** A character id must be c1..c<maxCharacters>, never repeated. Returns the number in the id. */
 function checkIds(level, ids) {
@@ -34,12 +38,6 @@ function makeChar(id, x, y) {
   return { id, x, y, w: CHAR_W, h: CHAR_H, vy: 0, grounded: false, jumpWasDown: false, coyote: 0, buffer: 0 };
 }
 
-/** Support surfaces a body can rest on at creation: solids, platforms and other boxes. */
-function computeGrounded(body, supports) {
-  for (const s of supports) if (isOnTopOf(body, s)) return true;
-  return false;
-}
-
 export function createWorld(level, options = {}) {
   const ids = options.ids || defaultIds(level);
   checkIds(level, ids);
@@ -56,9 +54,7 @@ export function createWorld(level, options = {}) {
   world.platforms = level.platforms.map((p) => ({ id: p.id, x: p.from.x, y: p.from.y, w: p.w, h: p.h }));
   world.plates = level.plates.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, pressed: false }));
 
-  const supports = [...level.solids, ...world.platforms, ...world.boxes];
-  for (const c of world.chars) c.grounded = computeGrounded(c, supports);
-  for (const b of world.boxes) b.grounded = computeGrounded(b, supports);
+  recomputeGrounded(world);
   recomputePlates(world);
   return world;
 }
@@ -68,10 +64,6 @@ function defaultIds(level) {
   for (let n = 1; n <= level.minCharacters; n++) ids.push(`c${n}`);
   return ids;
 }
-
-import { beginVertical, moveInOrder, recomputeGrounded } from './motion.js';
-import { walkStep } from './walk.js';
-import { applyJumps, rememberJump } from './jump.js';
 
 /** Advance the world by exactly one tick. Changes `world` and returns it. */
 export function step(world, inputs = {}) {
@@ -112,7 +104,7 @@ function checkNewId(world, id) {
 /** The area for a new body at x,y, tested against solids, platforms, boxes and characters. */
 function freeSpot(world, w, h, x, y) {
   const r = { x, y, w, h };
-  const blockers = [...world.level.solids, ...world.platforms, ...world.boxes, ...world.chars];
+  const blockers = [...world.level.solids, ...world.platforms, ...bodiesOf(world)];
   for (const b of blockers) if (overlaps(r, b)) return false;
   return true;
 }
@@ -140,9 +132,9 @@ export function addCharacter(world, id) {
   }
   if (!spot) throw new Error(`no free place for ${id}`);
   const made = makeChar(id, spot.x, spot.y);
-  made.grounded = computeGrounded(made, [...level.solids, ...world.platforms, ...world.boxes]);
   world.chars.push(made);
   sortChars(world.chars);
+  made.grounded = supportOf(world, made) !== false;
   return made;
 }
 
