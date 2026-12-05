@@ -2,9 +2,6 @@
 
 Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** column.
 
-> **STOP: the P3a kit is written but NOT SEALED.** A coding session must not start T24 yet: report "waiting on John to seal the P3 kit" and stop.
-> **John:** in `games/lan-coop` run `npm run seal -- --john`, then `npm run check -- T24` (expect PASS), commit `P3 kit: seal` and push. Then delete these three lines.
->
 > **P3a is open: T24–T31** (key, door, falls and returns, on `levels/testbed.json`). Plan: `docs/PLAN-P3.md`. Next task: the first row that is not `done`.
 > Gates: T31 waits on John's PLAYABLE-7 cell (T30). After T31 (PLAYABLE-8) there is **no task**: the first real level (P3b) needs new cards from John.
 

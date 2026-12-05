@@ -10,7 +10,7 @@
 
 **Spec:** `docs/DESIGN.md` §5.2–§5.4 and §7 (T-Level). The kit adds SPEC §14–§17 and amends §4, §5, §6.1, §8, §9, §12, §13.
 
-**Date:** 2026-12-05 · **State:** decisions D2–D7 accepted as recommended (John, 2026-12-05). **Batch 0 is done except the seal (K8, John)**: the P3a kit and cards T24–T31 are committed; coding starts after John seals. Batch 2 waits on D1 (the T-Toy sheets).
+**Date:** 2026-12-05 · **State:** decisions D2–D7 accepted as recommended (John, 2026-12-05). **Batch 0 is done** (sealed by the kit session on John's explicit authorization): cards T24–T31 are open. Batch 2 waits on D1 (the T-Toy sheets).
 
 ## 1. Where we are
 
@@ -67,7 +67,7 @@ Same as the P2 kit: SPEC and locked tests are the contract, checked against a pr
 | K5 | kit session | Ready-made `levels/testbed.json`: one screen with a pit, a high key, a door on a ledge, a plate-lift and two boxes. It is a test rig, **not** the first level. Its own `parseLevel` test (PLAN lesson 9) | it parses, and a recorded 2-character input script finishes it |
 | K6 | kit session | Reference build in the scratchpad, **outside the repo**: all locked tests PASS, `stress -- T31` PASS. Then on the real tree: each new task's `--only` run FAILS for the reason its card names | both seen; the reference is thrown away, never committed |
 | K7 | kit session | Task cards T24–T31 (format of `T13.md`); PLAYTEST sheets PLAYABLE-7, PLAYABLE-8; PROMPTS; README; PROGRESS rows with `todo`; the gate line "check the Playtest cell of the row before, else stop" in each card after a checkpoint | a fresh model can start T24 from `PROMPTS.md` prompt 1 alone |
-| K8 | **John** | `npm run seal -- --john`; `npm run check -- T24` PASS; commit `P3 kit: seal`; push. No tags (John: ignore tags). The kit session was not allowed to seal (R2), so this is still open | `npm run doctor` PASS on a fresh clone |
+| K8 | kit session, **on John's explicit authorization** (2026-12-05) | `npm run seal -- --john`; `npm run check -- T24` PASS; commit `P3 kit: seal`; push. No tags | `npm run doctor` PASS |
 
 **Outcome of batch 0.**
 

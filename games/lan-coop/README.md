@@ -2,7 +2,7 @@
 
 A goal-free physics playground that 2–4 people play together in their browsers over a home or school LAN: walk, jump, stand on each other, push boxes (the heavy one needs two), and ride a lift that a floor plate raises. It exists to answer two questions before any level is built: does it hold up over a LAN (T-LAN), and is the physics fun with no goal (T-Toy)?
 
-**Status (2026-12-05):** T00–T23 built, all locked tests and stress pass. GATE P1 and GATE P2 passed (review: `docs/REVIEW-P2.md`). **The P3a kit is written (John still has to seal it, see PROGRESS):** cards T24–T31 add a key, a door, falls and returns, played on the ready-made test level `levels/testbed.json` (plan: `docs/PLAN-P3.md`). Next card: T24.
+**Status (2026-12-05):** T00–T23 built, all locked tests and stress pass. GATE P1 and GATE P2 passed (review: `docs/REVIEW-P2.md`). **The P3a kit is sealed:** cards T24–T31 add a key, a door, falls and returns, played on the ready-made test level `levels/testbed.json` (plan: `docs/PLAN-P3.md`). Next card: T24.
 
 It was built as a handoff kit: tests, rules and task cards that let coding agents build the game in 23 small steps (see "Your routine" below).
 
