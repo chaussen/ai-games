@@ -100,3 +100,9 @@ export function walkDir(input) {
   if (right && !left) return 1;
   return 0;
 }
+
+/** Ids of characters in play and out, sorted by the number in the id (SPEC 14.2). */
+export function allCharIds(world) {
+  const ids = [...world.chars.map((c) => c.id), ...world.out.filter((o) => o.kind === 'char').map((o) => o.id)];
+  return ids.sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+}

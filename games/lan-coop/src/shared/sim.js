@@ -8,7 +8,9 @@ import { movePlatforms } from './platforms.js';
 import { beginVertical, moveInOrder, recomputeGrounded } from './motion.js';
 import { walkStep } from './walk.js';
 import { applyJumps, rememberJump } from './jump.js';
-import { bodiesOf, supportOf } from './world.js';
+import { bodiesOf, supportOf, allCharIds } from './world.js';
+
+export { allCharIds };
 
 /** A character id must be c1..c<maxCharacters>, never repeated. Returns the number in the id. */
 function checkIds(level, ids) {
@@ -54,6 +56,10 @@ export function createWorld(level, options = {}) {
   world.platforms = level.platforms.map((p) => ({ id: p.id, x: p.from.x, y: p.from.y, w: p.w, h: p.h }));
   world.plates = level.plates.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, pressed: false }));
 
+  world.out = [];
+  world.key = level.key ? { x: level.key.x, y: level.key.y, w: level.key.w, h: level.key.h, carrier: null } : null;
+  world.finished = false;
+
   recomputeGrounded(world);
   recomputePlates(world);
   return world;
@@ -89,6 +95,9 @@ export function snapshot(world) {
     boxes: world.boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, weight: b.weight })),
     platforms: world.platforms.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h })),
     plates: world.plates.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, pressed: p.pressed })),
+    out: world.out.map((o) => ({ id: o.id, kind: o.kind, back: o.back })),
+    key: world.key ? { x: world.key.x, y: world.key.y, w: world.key.w, h: world.key.h, carrier: world.key.carrier } : null,
+    finished: world.finished !== false,
   };
 }
 
@@ -98,7 +107,7 @@ function checkNewId(world, id) {
   if (!/^c\d+$/.test(id)) throw new Error(`bad character id ${id}`);
   const n = Number(id.slice(1));
   if (n < 1 || n > level.maxCharacters) throw new Error(`character id ${id} out of range`);
-  if (world.chars.some((c) => c.id === id)) throw new Error(`character ${id} already present`);
+  if (allCharIds(world).includes(id)) throw new Error(`character ${id} already present`);
 }
 
 /** The area for a new body at x,y, tested against solids, platforms, boxes and characters. */
@@ -140,12 +149,15 @@ export function addCharacter(world, id) {
 
 export function removeCharacter(world, id) {
   const index = world.chars.findIndex((c) => c.id === id);
-  if (index < 0) return false;
-  world.chars.splice(index, 1);
+  const outIndex = world.out.findIndex((o) => o.kind === 'char' && o.id === id);
+  if (index < 0 && outIndex < 0) return false;
+  if (index >= 0) world.chars.splice(index, 1);
+  else world.out.splice(outIndex, 1);
+  if (world.key && world.key.carrier === id) world.key.carrier = null;
   return true;
 }
 
 /** A new world from the same level with the same character ids. */
 export function resetWorld(world) {
-  return createWorld(world.level, { ids: world.chars.map((c) => c.id) });
+  return createWorld(world.level, { ids: allCharIds(world) });
 }

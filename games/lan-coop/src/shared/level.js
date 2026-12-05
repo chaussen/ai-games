@@ -1,6 +1,6 @@
 // Level loading and checking. Task T02. Contract: docs/SPEC.md section 4.
 
-import { overlaps as hit } from './geom.js';
+import { overlaps as hit, overlapX } from './geom.js';
 
 export class LevelError extends Error {
   constructor(message) {
@@ -129,7 +129,36 @@ export function parseLevel(data) {
     for (const s of level.solids) if (hit(platAt(p, 'from'), s)) throw new LevelError(`platform ${p.id} overlaps a solid`);
   }
 
+  checkP3Fields(level, fixedAtFrom);
   return level;
+}
+
+/** SPEC 14.1: optional bottom, key and door. Nothing is added when they are missing. */
+function checkP3Fields(level, fixedAtFrom) {
+  if (level.bottom !== undefined && level.bottom !== 'ground' && level.bottom !== 'open') {
+    throw new LevelError('bottom must be "ground" or "open"');
+  }
+  for (const [name, other] of [['key', 'door'], ['door', 'key']]) {
+    if (level[name] !== undefined && level[other] === undefined) throw new LevelError(`${other} is missing (key and door come together)`);
+  }
+  for (const name of ['key', 'door']) {
+    const r = level[name];
+    if (r === undefined) continue;
+    if (typeof r !== 'object' || r === null) throw new LevelError(`${name} must be an object`);
+    for (const f of ['x', 'y', 'w', 'h']) if (!isInt(r[f])) throw new LevelError(`${name} has a non-integer size or position`);
+    if (r.w <= 0 || r.h <= 0) throw new LevelError(`${name} has zero or negative width or height`);
+    requireInside(r, name, level.width, level.height);
+    for (const f of fixedAtFrom) if (hit(r, f)) throw new LevelError(`${name} overlaps a solid or platform`);
+  }
+  if (level.bottom !== 'open') return;
+  for (const s of level.spawns) {
+    const below = level.solids.some((f) => overlapX(spawnRect(s), f) > 0 && f.y >= s.y + 100);
+    if (!below) throw new LevelError('spawn has no solid below it (open bottom)');
+  }
+}
+
+function spawnRect(s) {
+  return { x: s.x, y: s.y, w: 100, h: 100 };
 }
 
 function requireInside(r, id, width, height) {
