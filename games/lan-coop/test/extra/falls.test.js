@@ -37,8 +37,9 @@ test('a character on a moving lift steps off into the pit while the lift moves',
   assert.ok(world.platforms[0].y < 1660, 'the lift is rising');
   assert.equal(world.chars[0].y + 100, world.platforms[0].y, 'c1 rides the lift');
 
+  // Stop as soon as c1 is out: since T27 it comes back after FALL_RETURN_TICKS and could fall again.
   let leftAt = null;
-  run(world, 200, () => {
+  for (let t = 0; t < 200 && has(world.chars, 'c1'); t++) run(world, 1, () => {
     const c1 = world.chars.find((c) => c.id === 'c1');
     if (!c1) return {};
     if (leftAt === null && c1.x >= 1600) leftAt = world.platforms[0].y;
