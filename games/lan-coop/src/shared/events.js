@@ -1,7 +1,8 @@
-// Level events: returns (step 1b, T27) and step 6b: falls (T26); key and finish come in T28-T29.
+// Level events: returns (step 1b, T27) and step 6b: falls (T26); key (T28); finish comes in T29.
 // Contract: docs/SPEC.md sections 6.1, 14.3 and 14.4.
 
 import { FALL_RETURN_TICKS, BOX_RETURN_TICKS, CHAR_W, CHAR_H } from './constants.js';
+import { overlaps } from './geom.js';
 import { sortChars, freshChar, freshBox, placeTaken, placeAtSpawn } from './world.js';
 
 /** Does this body touch the bottom edge of the world? */
@@ -61,4 +62,14 @@ export function bringBack(world) {
     if (!back) waiting.push(entry);
   }
   world.out = waiting;
+}
+
+/** Step 6b, after falls (SPEC 15.1): drop a key whose carrier is gone, else the lowest-id overlapping character takes it. */
+export function updateKey(world) {
+  const key = world.key;
+  if (!key) return;
+  if (key.carrier !== null && !world.chars.some((c) => c.id === key.carrier)) key.carrier = null;
+  if (key.carrier !== null) return;
+  const taker = world.chars.find((c) => overlaps(c, key));
+  if (taker) key.carrier = taker.id;
 }
