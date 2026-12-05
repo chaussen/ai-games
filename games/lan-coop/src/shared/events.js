@@ -1,5 +1,5 @@
-// Level events: returns (step 1b, T27) and step 6b: falls (T26); key (T28); finish comes in T29.
-// Contract: docs/SPEC.md sections 6.1, 14.3 and 14.4.
+// Level events: returns (step 1b, T27) and step 6b: falls (T26); key (T28); finish (T29).
+// Contract: docs/SPEC.md sections 6.1, 14.3, 14.4 and 15.
 
 import { FALL_RETURN_TICKS, BOX_RETURN_TICKS, CHAR_W, CHAR_H } from './constants.js';
 import { overlaps } from './geom.js';
@@ -72,4 +72,13 @@ export function updateKey(world) {
   if (key.carrier !== null) return;
   const taker = world.chars.find((c) => overlaps(c, key));
   if (taker) key.carrier = taker.id;
+}
+
+/** Step 6b, last (SPEC 15.2): once finished it stays; else finished = tick when the key is carried, nobody is out and everyone is at the door. */
+export function updateFinish(world) {
+  if (world.finished !== false) return;
+  if (!world.key || world.key.carrier === null) return;
+  if (world.out.some((o) => o.kind === 'char')) return;
+  const door = world.level.door;
+  if (world.chars.every((c) => overlaps(c, door))) world.finished = world.tick;
 }

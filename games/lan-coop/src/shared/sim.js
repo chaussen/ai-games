@@ -8,7 +8,7 @@ import { beginVertical, moveInOrder, recomputeGrounded } from './motion.js';
 import { walkStep } from './walk.js';
 import { applyJumps, rememberJump } from './jump.js';
 import { supportOf, allCharIds, sortChars, freshChar, freshBox, placeAtSpawn } from './world.js';
-import { takeFallen, bringBack, updateKey } from './events.js';
+import { takeFallen, bringBack, updateKey, updateFinish } from './events.js';
 
 export { allCharIds };
 
@@ -78,13 +78,14 @@ export function step(world, inputs = {}) {
   return world;
 }
 
-/** Step 6b (SPEC 6.1): falls first, then the key; grounded and pressed are recomputed if anything fell. */
+/** Step 6b (SPEC 6.1): falls first, then the key, then finish; grounded and pressed are recomputed if anything fell. */
 function levelEvents(world) {
   if (takeFallen(world)) {
     recomputeGrounded(world);
     recomputePlates(world);
   }
   updateKey(world);
+  updateFinish(world);
 }
 
 /** A new plain object with exactly the listed keys; cannot change the world. */
