@@ -7,6 +7,13 @@
     html, body { margin: 0; background: #1b1d23; color: #e8e8e8; font: 14px system-ui, sans-serif; }
     main { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; }
     canvas { width: min(100vw - 16px, (100vh - 60px) * 16 / 9); height: auto; background: #f4f1ea; }
+    #join { position: fixed; top: 8px; right: 8px; width: 220px; padding: 10px; background: #2a2d36; border-radius: 8px; text-align: center; box-shadow: 0 2px 12px #0008; }
+    #join[hidden] { display: none; }
+    #join .title { font-weight: 600; }
+    #join .code { display: block; width: 200px; height: 200px; margin: 8px auto; image-rendering: pixelated; }
+    #join .address { font: bold 20px ui-monospace, monospace; word-break: break-all; }
+    #join .others { margin-top: 6px; font-size: 12px; }
+    #join button { margin: 4px 2px 0; font: inherit; font-size: 12px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -15,8 +22,10 @@
     <div id="hud">Loading…</div>
     <div>Move: A D or ← → &nbsp;·&nbsp; Jump: W, ↑ or Space &nbsp;·&nbsp; R: reset for everyone</div>
   </main>
+  <aside id="join" hidden></aside>
   <script type="module">
     import { startLan } from '/src/client/lan-app.js';
+    import { showJoinPanel } from '/src/client/join-panel.js';
     const hud = document.getElementById('hud');
     try {
       startLan({ window, canvas: document.getElementById('game'), hud, WebSocketImpl: WebSocket, url: `ws://${location.host}/ws` });
@@ -24,6 +33,8 @@
       hud.textContent = `Could not start: ${error.message}`;
       throw error;
     }
+    // Only on the host computer: where the others join. A failure here never stops the game.
+    showJoinPanel({ document, location, fetchImpl: (url) => fetch(url), panel: document.getElementById('join') }).catch(() => {});
   </script>
 </body>
 </html>

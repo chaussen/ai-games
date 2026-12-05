@@ -8,6 +8,7 @@ import { parseLevel } from '../shared/level.js';
 import { parseClientMessage } from './protocol.js';
 import { createSession, join, leave, setInput, requestReset, tickSession, listPlayers } from './session.js';
 import { resolveStatic, contentType } from './static.js';
+import { handleJoinRequest } from './join-info.js';
 import { createStepper } from '../shared/stepper.js';
 
 /** Resolves to { port, session, tick(), close() }. */
@@ -25,6 +26,7 @@ export async function createGameServer(options = {}) {
       res.end('Method Not Allowed');
       return;
     }
+    if (handleJoinRequest(req, res, server.address().port)) return;
     const file = resolveStatic(req.url);
     if (file === null) {
       res.statusCode = 404;

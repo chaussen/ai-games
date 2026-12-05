@@ -10,15 +10,15 @@ It was built as a handoff kit: tests, rules and task cards that let coding agent
 
 | | |
 |---|---|
-| Host (one computer) | `npm install` once, then `npm start`. It prints the address for the other computers |
-| Players | open the printed `http://<host-ip>:3000/` in a browser on the same network. Up to 4; a 5th sees "Game is full" |
+| Host (one computer) | `npm install` once, then `npm start` (with any `PORT`/`LEVEL`). It prints the join address and, in a terminal, a QR code. The host's own page, http://localhost:3000/, shows the same address and QR code in a corner panel ("Hide" closes it) |
+| Players | scan the QR code with a phone or tablet, or type the address shown (e.g. `192.168.1.23:3000`) into a browser on the same network. Up to 4; a 5th sees "Game is full" |
 | One computer, two players, no network | `npm run serve`, open http://localhost:8000/local.html |
 | Different port | `PORT=3100 npm start` (`PORT=0` picks any free port) |
 | Another level (after T31) | `LEVEL=testbed npm start`; local page: `http://localhost:8000/local.html?level=testbed` (after T30) |
 
 **Controls.** LAN page: move A/D or ←/→, jump W, ↑ or Space, **R resets the playground for everyone**. Local page: player 1 A/D/W, player 2 ←/→/↑, R resets.
 
-**Home-network caveats.** The host computer's firewall may ask about Node the first time: allow it on **private** networks only. Guest, school and some mesh Wi-Fi networks stop devices from seeing each other ("client isolation"); if the address does not load on another computer, try a home network or a phone hotspot. The host prints every IPv4 address it has; pick the one on the same network as the players. The server serves only the game pages, the shared/client scripts and the level file.
+**Home-network caveats.** The host computer's firewall may ask about Node the first time: allow it on **private** networks only. Guest, school and some mesh Wi-Fi networks stop devices from seeing each other ("client isolation"); if the address does not load on another computer, try a home network or a phone hotspot. The host prints every IPv4 address it has, the likely Wi-Fi or cable one first, and the QR code is for that one. If it does not load, the panel on the host page lists the other addresses under "Not working? Try": click one to switch the QR code. Phones and tablets can join by QR, but the game needs a keyboard to play. The server serves only the game pages, the shared/client scripts and the level file.
 
 ## Setup (once)
 

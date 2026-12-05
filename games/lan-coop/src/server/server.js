@@ -3,7 +3,9 @@
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createGameServer } from './game-server.js';
-import { lanUrls } from './lan-urls.js';
+import { joinUrls } from './join-info.js';
+import { encodeQr } from './qr.js';
+import { qrToTerminal } from './qr-draw.js';
 
 const port = Number(process.env.PORT || 3000);
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
@@ -18,12 +20,17 @@ try {
     `Listening on port ${host.port}`,
     `On this computer:  http://localhost:${host.port}/`,
   ];
-  const urls = lanUrls(os.networkInterfaces(), host.port);
+  // Same addresses as lanUrls (SPEC 11), the likely Wi-Fi or cable one first.
+  const urls = joinUrls(os.networkInterfaces(), host.port);
   if (urls.length === 0) {
     lines.push('No network was found, so other computers cannot join.');
   } else {
     lines.push('Other computers on the same network:');
     for (const url of urls) lines.push(`  ${url}`);
+    if (process.stdout.isTTY) {
+      lines.push(`Scan to join (${urls[0]}):`, ...qrToTerminal(encodeQr(urls[0])));
+    }
+    lines.push(`The join address and code also show on this computer's page: http://localhost:${host.port}/`);
   }
   console.log(lines.join('\n'));
 } catch (error) {
