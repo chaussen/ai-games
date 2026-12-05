@@ -129,7 +129,7 @@ test('snapshot is plain data that cannot change the world', () => {
   const world = createWorld(parseLevel(full()));
   const shot = snapshot(world);
   assert.deepEqual(JSON.parse(JSON.stringify(shot)), shot);
-  assert.deepEqual(Object.keys(shot).sort(), ['boxes', 'chars', 'plates', 'platforms', 'tick']);
+  assert.deepEqual(Object.keys(shot).filter((k) => !['finished', 'key', 'out'].includes(k)).sort(), ['boxes', 'chars', 'plates', 'platforms', 'tick']); // P3 keys: t25
   assert.deepEqual(shot.chars[0], { id: 'c1', x: 100, y: GROUND, w: 100, h: 100, grounded: true });
   assert.deepEqual(shot.boxes[0], { id: 'b1', x: 600, y: 1600, w: 100, h: 100, weight: 1 });
   assert.deepEqual(shot.platforms[0], { id: 'lift', x: 2000, y: 1660, w: 300, h: 40 });

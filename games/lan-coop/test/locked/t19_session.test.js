@@ -61,7 +61,7 @@ test('a quick tap between two ticks is not lost', () => {
 test('tickSession returns a snapshot', () => {
   const s = createSession(level());
   const shot = tickSession(s);
-  assert.deepEqual(Object.keys(shot).sort(), ['boxes', 'chars', 'plates', 'platforms', 'tick']);
+  assert.deepEqual(Object.keys(shot).filter((k) => !['finished', 'key', 'out'].includes(k)).sort(), ['boxes', 'chars', 'plates', 'platforms', 'tick']); // P3 keys: t25
 });
 
 test('leaving above the minimum removes the character', () => {

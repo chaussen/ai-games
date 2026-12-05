@@ -18,15 +18,25 @@ export const rect = (id, x, y, w, h) => ({ id, x, y, w, h });
 export const box = (id, x, y, weight = 1, w = 100, h = 100) => ({ id, x, y, w, h, weight });
 
 /** Build raw level data. `chars` is a list of [x, y] spawn points, one per starting character. */
-export function makeLevel({ width = 3200, height = 1800, floor = true, solids = [], chars = [[100, GROUND]], boxes = [], plates = [], platforms = [] } = {}) {
+export function makeLevel({ width = 3200, height = 1800, floor = true, solids = [], chars = [[100, GROUND]], boxes = [], plates = [], platforms = [], bottom, key, door } = {}) {
   const max = Math.max(4, chars.length);
   const spawns = chars.map(([x, y]) => ({ x, y }));
   for (let i = spawns.length; i < max; i++) spawns.push({ x: 100 + i * 200, y: 0 });
-  return {
+  const data = {
     name: 'test', width, height, minCharacters: chars.length, maxCharacters: max, spawns,
     solids: [...(floor ? [rect('floor', 0, FLOOR_Y, width, height - FLOOR_Y)] : []), ...solids],
     boxes, plates, platforms,
   };
+  // P3 fields are added only when asked for, so P1/P2 levels stay exactly as they were.
+  if (bottom !== undefined) data.bottom = bottom;
+  if (key !== undefined) data.key = key;
+  if (door !== undefined) data.door = door;
+  return data;
+}
+
+/** A floor with a pit: solid floor from 0 to `from`, nothing from `from` to `to`, solid again to the right edge. */
+export function pitFloor(from, to, width = 3200, height = 1800) {
+  return [rect('floorL', 0, FLOOR_Y, from, height - FLOOR_Y), rect('floorR', to, FLOOR_Y, width - to, height - FLOOR_Y)];
 }
 
 export function makeWorld(options) {
@@ -73,6 +83,15 @@ export function assertSane(world, label = '') {
   }
   for (const p of world.platforms) {
     for (const s of world.level.solids) assert.ok(!hit(p, s), `${where}: platform ${p.id} overlaps ${s.id}`);
+  }
+  // P3: a body is either in play or out, never both, and every id appears once.
+  if (Array.isArray(world.out)) {
+    const ids = [...bodies.map((b) => b.id), ...world.out.map((o) => o.id)];
+    assert.equal(new Set(ids).size, ids.length, `${where}: an id appears twice in chars/boxes/out ${JSON.stringify(ids)}`);
+    for (const o of world.out) assert.ok(Number.isInteger(o.back), `${where}: out entry ${o.id} has no integer back`);
+  }
+  if (world.key && world.key.carrier !== null) {
+    assert.ok(world.chars.some((c) => c.id === world.key.carrier), `${where}: key carrier ${world.key.carrier} is not in play`);
   }
 }
 
@@ -138,6 +157,8 @@ export function mirrorLevel(data) {
       from: { x: data.width - p.from.x - p.w, y: p.from.y },
       to: { x: data.width - p.to.x - p.w, y: p.to.y },
     })),
+    ...(data.key ? { key: flip(data.key) } : {}),
+    ...(data.door ? { door: flip(data.door) } : {}),
   };
 }
 export function mirrorFrame(frame) {

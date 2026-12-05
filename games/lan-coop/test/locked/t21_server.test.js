@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { PROTOCOL_VERSION } from '../../src/shared/constants.js';
 import { createGameServer } from '../../src/server/game-server.js';
 import { connect, until, rawGet } from './netkit.js';
 import { makeLevel, assertSane, GROUND } from './helpers.js';
@@ -27,7 +28,7 @@ async function withHost(options, body) {
 test('hello gets a welcome with your character and the level', () => withHost({}, async (host, join) => {
   const a = await join();
   const welcome = await a.hello();
-  assert.equal(welcome.v, 1);
+  assert.equal(welcome.v, PROTOCOL_VERSION);
   assert.equal(welcome.you, 'c1');
   assert.equal(welcome.level.width, 3200);
   assert.ok(Array.isArray(welcome.level.solids));
@@ -37,7 +38,7 @@ test('hello gets a welcome with your character and the level', () => withHost({}
 test('the fifth player is told the game is full', () => withHost({}, async (host, join) => {
   for (let i = 0; i < 4; i++) await (await join()).hello();
   const fifth = await join();
-  fifth.send({ t: 'hello', v: 1 });
+  fifth.send({ t: 'hello', v: PROTOCOL_VERSION });
   await fifth.next('full');
   await fifth.closedByServer();
 }));
@@ -69,7 +70,7 @@ test('every tick sends one state to every player', () => withHost({}, async (hos
   host.tick();
   const [sa, sb] = [await a.next('state'), await b.next('state')];
   assert.deepEqual(sa, sb);
-  assert.deepEqual(Object.keys(sa).sort(), ['boxes', 'chars', 'plates', 'platforms', 'players', 't', 'tick']);
+  assert.deepEqual(Object.keys(sa).filter((k) => !['finished', 'key', 'out'].includes(k)).sort(), ['boxes', 'chars', 'plates', 'platforms', 'players', 't', 'tick']); // P3 keys: t31
   assert.equal(sa.tick, 1);
   assert.deepEqual(sa.players, ['c1', 'c2']);
   await a.sync();

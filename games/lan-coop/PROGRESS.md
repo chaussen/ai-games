@@ -2,9 +2,11 @@
 
 Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** column.
 
-> **STOP: there is no task to build.** T00–T23 are done and GATE P2 passed. The next step is the **P3 kit** (`docs/PLAN-P3.md`), written by a kit session and sealed by John.
-> A coding session must not start P3 work (key, door, falls, levels, bot) or "improve" anything. Report "nothing to do: waiting on the P3 kit" and stop.
-> P3 starts only when John adds new task cards and rows here.
+> **STOP: the P3a kit is written but NOT SEALED.** A coding session must not start T24 yet: report "waiting on John to seal the P3 kit" and stop.
+> **John:** in `games/lan-coop` run `npm run seal -- --john`, then `npm run check -- T24` (expect PASS), commit `P3 kit: seal` and push. Then delete these three lines.
+>
+> **P3a is open: T24–T31** (key, door, falls and returns, on `levels/testbed.json`). Plan: `docs/PLAN-P3.md`. Next task: the first row that is not `done`.
+> Gates: T31 waits on John's PLAYABLE-7 cell (T30). After T31 (PLAYABLE-8) there is **no task**: the first real level (P3b) needs new cards from John.
 
 | Task | Title | Status | Notes | Playtest (John) |
 |---|---|---|---|---|
@@ -32,6 +34,14 @@ Status values: `todo`, `done`, `blocked`. Only John fills the **Playtest** colum
 | T21 | The host server and npm start | done | game-server.js: one http server (static §11, no-store, 404) + WebSocket `/ws` maxPayload; hello→welcome / version error / full, ping→pong before hello, input/reset only after hello, socket close→leave; state broadcast skips sockets with bufferedAmount > 65536; 4 ms stepper clock; close() terminates sockets, closes both servers and frees the port; wss has its own error listener. server.js prints localhost + LAN URLs (or a no-network line) in one write; busy port prints a plain sentence and exits 1. hardening: T21 --only 5/5 PASS; two `npm start` runs show the port-in-use sentence | |
 | T22 | The LAN player page | done | net.js: hello once open, every send dropped unless readyState 1, welcome/state/full/pong/error/close handlers, junk ignored; lan-app.js: LAN_BINDINGS keyboard, send only on change (tap sends two messages), R reset once per press, blur/hidden release, rAF render + HUD (Connecting → You are cN/players/delay, full, reload, disconnected), 1 s ping→pong delay, stop() closes the socket, cancels the frame, clears the interval and removes all listeners. hardening: two real WebSocket players against `npm start` saw identical state, input moved c1 (which pushed c2), closing one left players c1 with c2 standing. Browser-tool two-window check not possible here (no controllable browser); PLAYABLE-6 waits on John | |
 | T23 | Four-player soak and LAN readiness | done | soak passed on first run (600 ticks, 4 real connections, joins/leaves/junk, identical states). hardening: soak 5/5 PASS; `stress -- T23` PASS; server throw-path review — parseClientMessage is fully guarded, every socket has an error listener, sends check readyState, tick only sees validated messages (the only theoretical throw is addCharacter "no free place", unreachable with 4 spawn columns); 30 s four-player run on `npm start`: 1805 states/client, identical states, max gap 22 ms, leave+join returns c2. Four-browser-window check not possible in this environment (no controllable browser); GATE P2 waits on John | PASS — GATE P2: GO (T-LAN, T-Toy; reported by John 2026-12-05) |
+| T24 | Check the P3 kit | todo | | |
+| T25 | Level format v2 and the new world fields | todo | | |
+| T26 | Falling out | todo | | |
+| T27 | Coming back | todo | | |
+| T28 | The key | todo | | |
+| T29 | The door and finishing | todo | | |
+| T30 | Drawing the level | todo | | |
+| T31 | The level over LAN | todo | | |
 
 ## Reviews
 

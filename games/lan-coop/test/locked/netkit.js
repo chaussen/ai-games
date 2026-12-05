@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import WebSocket from 'ws';
+import { PROTOCOL_VERSION } from '../../src/shared/constants.js';
 
 const LIMIT_MS = 3000;
 
@@ -46,7 +47,7 @@ export async function connect(port) {
       assert.equal(pong.id, id);
     },
     async hello() {
-      client.send({ t: 'hello', v: 1 });
+      client.send({ t: 'hello', v: PROTOCOL_VERSION });
       return client.next('welcome');
     },
     close() { socket.close(); },

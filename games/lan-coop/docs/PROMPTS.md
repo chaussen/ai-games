@@ -2,16 +2,17 @@
 
 Use a **new session** for each. Replace `Txx`.
 
-Every prompt starts with `cd games/lan-coop` (cloud sessions and repo-root sessions start one level up, where this folder's `CLAUDE.md` and `.claude/settings.json` do not apply). Every commit ends with a trailer line `Agent: <harness>/<model>`.
+Every prompt starts with `cd games/lan-coop`. **Which model:** the Tier column in `docs/PLAN-P3.md` §5 says which size of model to send first for T24–T31; escalate one tier after a BLOCKED (cloud sessions and repo-root sessions start one level up, where this folder's `CLAUDE.md` and `.claude/settings.json` do not apply). Every commit ends with a trailer line `Agent: <harness>/<model>`.
 
 ## 1. Build one task
 
 ```
 cd games/lan-coop. Read AGENTS.md, then PROGRESS.md, then tasks/Txx.md and only the docs/SPEC.md sections it lists.
 If PROGRESS.md says STOP, or the Playtest cell of the last PLAYABLE/GATE row before Txx is empty, stop and say so.
-Until tools/check.mjs is patched (docs/REVIEW-P2.md #9), its "changed but not part of Txx" WARN lists every changed file
-with a games/lan-coop/ prefix; check the list yourself and explain only files that really are outside the card.
-Shared physics questions (blocked, support, lift chain, walk direction) live once in src/shared/world.js: import, never copy.
+Since the P3 kit, the "changed but not part of Txx" WARN is accurate: explain every file it lists, or undo the change.
+Shared world questions (blocked, support, lift chain, walk direction, spawn placement, allCharIds) live once in
+src/shared/world.js: import, never copy. Level events (falls, returns, key, finish) live in src/shared/events.js.
+Every commit ends with a trailer line: Agent: <harness>/<model>.
 Do task Txx and nothing else. Work test-first: run the rung commands one at a time.
 You are finished only when `npm run check -- Txx` prints RESULT: PASS Txx after your last edit,
 the Hardening list is done, PROGRESS.md is updated and the work is committed.

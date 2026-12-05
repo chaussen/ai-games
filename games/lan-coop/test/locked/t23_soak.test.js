@@ -20,8 +20,8 @@ test('soak: 600 ticks with four players coming and going', { timeout: 120000 }, 
       if (random() < 0.02 && seats.length > 1) {
         const [gone] = seats.splice(Math.floor(random() * seats.length), 1);
         gone.client.close();
-        const expected = Math.max(2, seats.length);
-        await until(() => host.session.world.chars.length === expected, 'the leaver to be handled');
+        // Wait on the player count: the character count may already match before the close is handled.
+        await until(() => host.session.players.size === seats.length, 'the leaver to be handled');
       } else if (random() < 0.05 && seats.length < 4) {
         await add();
       }

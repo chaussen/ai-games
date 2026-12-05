@@ -93,6 +93,8 @@ Not testable here (John, T-LAN): guest or school Wi-Fi isolation, firewall promp
 | P1 | T17 | John approves the feel. **No T18 before this** |
 | P2 | T23 | T-LAN and T-Toy both GO (`docs/PLAYTEST.md`). **No level or helper work before this** |
 
+**P3a (T24–T31) is planned in `docs/PLAN-P3.md`; its cards are in `tasks/`.**
+
 ## Lessons for writing the P3 kit (from the GATE P2 review, `docs/REVIEW-P2.md`)
 
 Build these in when the P3 task cards are written. The P2 kit had each of these problems, and nothing caught them.

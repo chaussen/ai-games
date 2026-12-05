@@ -111,3 +111,35 @@ Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quie
 | At least 2 of 3 groups play 5 minutes by choice **and** invent tricks or games | They soon ask what to do or lose interest |
 
 **A verdict applies only to the version tested.** Write down the git commit (`git log -1 --oneline`). After GO on both, return for the level (P3) handoff and bring these sheets.
+
+## PLAYABLE-7 (after T30): the level rules on one computer
+
+`npm run serve`, open http://localhost:8000/local.html?level=testbed . Character 1: A D W. Character 2: arrow keys. R resets at once.
+
+`testbed` is a test rig for the rules, **not** the first level. Its layout was not designed for fun.
+
+| Check | Result |
+|---|---|
+| The key (yellow, up high) and the door (purple, on the ledge) are easy to spot | |
+| Walk into the pit: the character disappears at the bottom and comes back at its start about 2 s later | |
+| Push a box into the pit: it comes back to its place about 2 s later; if someone stands there, it waits | |
+| Stand on the other character (or a box) to reach the key: it now floats above the carrier | |
+| The carrier falls: the key is back up at its place | |
+| One stands on the small plate on the ledge: the lift raises the other one | |
+| Both at the door, one with the key: "Level complete" | |
+| R puts everything back | |
+
+## PLAYABLE-8 (after T31): the level over LAN
+
+Start the host with the test level: `LEVEL=testbed npm start` (Windows PowerShell: `$env:LEVEL="testbed"; npm start`). Open the printed address in two windows or on two computers.
+
+| Check | Result |
+|---|---|
+| Both windows show the same key, door, falls and returns | |
+| Your HUD says "You fell — back in 2 s" when **you** fall, and counts down | |
+| A short tap of R does nothing; holding R for 1 s resets for everyone ("Keep holding R to reset" shows meanwhile) | |
+| The key carrier closes their window: the key goes back to its place | |
+| Both at the door with the key: "Level complete" on both screens | |
+| Is hold-to-reset better than the old instant R? Too slow, too fast, or fine? | |
+
+**Next after PLAYABLE-8:** the first real level (P3b, `docs/PLAN-P3.md` §6). Bring your T-Toy sheets to the design session.

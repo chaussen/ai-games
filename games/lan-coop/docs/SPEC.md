@@ -1,6 +1,6 @@
-# Engineering Spec: LAN co-op playground (stages P1 and P2)
+# Engineering Spec: LAN co-op playground (stages P1, P2 and P3a)
 
-**Spec ID:** LC-SPEC-1.0 · **Design source:** `docs/DESIGN.md` · **This file is locked.**
+**Spec ID:** LC-SPEC-1.1 (P3a added 2026-12-05: §14–§17 and the amendments marked **P3**) · **Design source:** `docs/DESIGN.md` · **This file is locked.**
 
 If this spec and a locked test disagree, **stop and write `BLOCKED.md`**. Do not pick one silently.
 
@@ -21,6 +21,10 @@ Read only the sections your task card names.
 | 11 | Static files and LAN addresses | T20 |
 | 12 | Host server and `npm start` | T21 |
 | 13 | LAN player page | T22 |
+| 14 | Level v2 and falls (P3) | T25–T27 |
+| 15 | Key, door, finish (P3) | T28–T29 |
+| 16 | Drawing the level (P3) | T30 |
+| 17 | The level over LAN (P3) | T31 |
 
 ---
 
@@ -97,6 +101,8 @@ Read only the sections your task card names.
 | `speed` not in 1..30 | the platform id |
 | A platform lists a plate id that does not exist | the unknown plate id |
 
+**P3:** levels may also have `bottom`, `key` and `door`. Their rules are in §14.1.
+
 ## §5 World state and public API (`sim.js`)
 
 ### World object
@@ -109,6 +115,9 @@ Read only the sections your task card names.
 | `boxes` | `{id, x, y, w, h, weight, vy, grounded}` in level order |
 | `platforms` | `{id, x, y, w, h}` in level order (the rest is read from `level`) |
 | `plates` | `{id, x, y, w, h, pressed}` in level order |
+| `out` | **P3** (§14): bodies that fell, `{id, kind, back}` |
+| `key` | **P3** (§15): `{x, y, w, h, carrier}` or `null` |
+| `finished` | **P3** (§15): `false`, or the tick the level was finished |
 
 You may add more plain-data fields. A new world has `vy: 0`, `jumpWasDown: false`, `coyote: 0`, `buffer: 0`, and `grounded`/`pressed` already computed.
 
@@ -118,7 +127,7 @@ You may add more plain-data fields. A new world has `vy: 0`, `jumpWasDown: false
 |---|---|
 | `createWorld(level, {ids} = {})` | `level` comes from `parseLevel`. Default ids: `c1`…`c<minCharacters>`. Character `cN` starts at `level.spawns[N-1]`. Throws on: more ids than `maxCharacters`, a repeated id, or an id that is not `c1`…`c<maxCharacters>` |
 | `step(world, inputs = {})` | Advances exactly one tick. **Changes `world` and returns it.** `inputs` is `{ c1: {left, right, jump} }`. Only the value `true` counts. Missing or `null` means no keys. Left and right together mean stand still |
-| `snapshot(world)` | A **new** plain object: `{tick, chars:[{id,x,y,w,h,grounded}], boxes:[{id,x,y,w,h,weight}], platforms:[{id,x,y,w,h}], plates:[{id,x,y,w,h,pressed}]}`. Exactly these keys |
+| `snapshot(world)` | A **new** plain object: `{tick, chars:[{id,x,y,w,h,grounded}], boxes:[{id,x,y,w,h,weight}], platforms:[{id,x,y,w,h}], plates:[{id,x,y,w,h,pressed}], out:[{id,kind,back}], key:{x,y,w,h,carrier} or null, finished:<bool>}`. Exactly these keys (**P3** added the last three) |
 | `addCharacter(world, id)` | Same id checks as `createWorld`; throws if present. Position: see below. Keeps `chars` sorted. Returns the new character |
 | `removeCharacter(world, id)` | Removes it. Returns `true`, or `false` if absent |
 | `resetWorld(world)` | Returns a **new** world from the same level with the same character ids |
@@ -138,11 +147,13 @@ Words used below:
 ### §6.1 Order of one tick (never change this order)
 
 1. Read inputs. `tick` goes up by 1.
+   - **1b (P3) Returns** (§14.4).
 2. **Platforms:** read each plate from current positions, then move platforms (§6.7).
 3. **Grounded:** compute `grounded` for every body (§6.2). Then handle jump presses (§6.3).
 4. **Vertical motion** of all bodies (§6.4).
 5. **Walking** (§6.5).
 6. Recompute `grounded` and `pressed`. Remember each character's jump key as `jumpWasDown`.
+   - **6b (P3) Level events**, in this order: falls (§14.3), key (§15.1), finish (§15.2).
 
 ### §6.2 Gravity, grounded, support
 
@@ -273,7 +284,7 @@ A stopped platform tries again next tick. Nothing is ever crushed.
 **`render(ctx, level, state, {you} = {})`**
 - `state` has the shape of `snapshot` (extra keys are fine). Never change `state` or `level`.
 - Scale every position and size by `RENDER_SCALE`.
-- Order: (1) first call is `fillRect(0, 0, level.width*S, level.height*S)` for the background; then exactly one `fillRect` with the scaled rect for each: (2) solid, (3) platform, (4) plate, (5) box, (6) character.
+- Order (**P3** adds door and key, §16): (1) first call is `fillRect(0, 0, level.width*S, level.height*S)` for the background; then exactly one `fillRect` with the scaled rect for each: (2) solid, (3) platform, (4) plate, (5) box, (6) character.
 - Character `cN` uses `CHAR_COLORS[N-1]`. Draw its fill with that exact string.
 - A pressed plate uses a different `fillStyle` from an unpressed one.
 - A box with `weight > 1` shows the weight as text (`fillText("2", …)`).
@@ -300,10 +311,10 @@ JSON text over WebSocket at path `/ws`.
 | Player | `{t:"input", left:<bool>, right:<bool>, jump:<bool>}` — sent only when it changes |
 | Player | `{t:"reset"}` |
 | Player | `{t:"ping", id:<finite number>}` |
-| Host | `{t:"welcome", v:1, you:"c2", level:<parsed level>}` |
+| Host | `{t:"welcome", v:<PROTOCOL_VERSION>, you:"c2", level:<parsed level>}` |
 | Host | `{t:"full"}` then close |
 | Host | `{t:"error", reason:"version"}` then close |
-| Host | `{t:"state", tick, chars, boxes, platforms, plates, players:["c1",…]}` — snapshot plus players |
+| Host | `{t:"state", tick, chars, boxes, platforms, plates, out, key, finished, players:["c1",…]}` — snapshot plus players (**P3**: §17) |
 | Host | `{t:"pong", id}` |
 
 **`parseClientMessage(raw)`** returns `null` unless: `raw` is a string; its length is at most `MAX_MESSAGE_CHARS`; it is valid JSON for a plain object; `t` is one of the four player types; every field has the right type (`v` an integer; `id` a finite number). The result contains **only** the listed fields. It never throws.
@@ -314,7 +325,7 @@ Session object has at least `{ level, world }`. Tests read `session.world` and `
 
 | Function | Behaviour |
 |---|---|
-| `createSession(level)` | World with the minimum characters, none owned |
+| `createSession(level)` | World with the minimum characters, none owned. (**P3**: the character counts below use `allCharIds`, §17) |
 | `join(session, clientId)` | Already joined → same char id. Else the lowest **unowned** existing character. Else, if fewer than `maxCharacters`, `addCharacter` with the lowest free `cN`. Else `null` |
 | `leave(session, clientId)` | Unknown → nothing. Else free the character and forget its input. If characters `> minCharacters`, remove it; else it stays, receiving no keys |
 | `setInput(session, clientId, input)` | Feed that player's input latch. Unknown client → nothing |
@@ -356,7 +367,7 @@ Safest method: remove the query string, then accept only (a) the exact strings i
 - `autoTick: true`: a `setInterval` of about 4 ms feeds the elapsed time (`performance.now()`) into `createStepper({tickMs})` and calls `tick()` that many times.
 - `close()`: stop the timer, terminate all sockets, close both servers; resolve when the port is free.
 
-**`server.js`** (`npm start`, T21): port from `process.env.PORT`, default 3000 (`0` means any free port); level `levels/playground.json` found from this file's location. After listening, print:
+**`server.js`** (`npm start`, T21): port from `process.env.PORT`, default 3000 (`0` means any free port); level `levels/playground.json` found from this file's location (**P3**: chosen by `LEVEL`, §17). After listening, print:
 
 ```
 Listening on port 3000
@@ -377,7 +388,7 @@ If there are no LAN addresses, print a line saying no network was found. If the 
 **`startLan({window, canvas, hud, WebSocketImpl, url})`** → `{ stop() }`
 - Uses from `window`: the same as §8, plus `setInterval`, `clearInterval`, `performance.now()`.
 - Keyboard with `LAN_BINDINGS`. On each `keydown`/`keyup`, if `keyboard.current().me` differs from what was last sent, send it. (No latch needed here: a tap sends two messages, and the host latches them.) After `welcome`, send held keys if any.
-- `preventDefault()` for bound keys and `RESET_KEY`. `RESET_KEY` keydown (not repeat) → `sendReset()`.
+- `preventDefault()` for bound keys and `RESET_KEY`. `RESET_KEY` keydown (not repeat) → `sendReset()`. **P3 replaces this with hold-to-reset (§17).**
 - Blur / hidden → `releaseAll()`, send the change.
 - Frame loop: if a level and a state exist, `render(ctx, level, latestState, {you})`; update `hud.textContent`.
 - Every 1000 ms (`window.setInterval`): `ping(window.performance.now())`. On `pong`: `delay = Math.round(now - id)`.
@@ -392,3 +403,98 @@ If there are no LAN addresses, print a line saying no network was found. If the 
 | connection lost | `Disconnected — reload to rejoin` |
 
 - `stop()`: close the socket, cancel the frame, clear the interval, remove every listener.
+
+---
+
+# Stage P3a: a level with a goal
+
+Design source: `docs/DESIGN.md` §5.2–§5.4 and decisions LC-D012–LC-D017. Everything in §1–§13 still holds unless a line below says **replaces**.
+
+## §14 Level v2, falls and returns (T25–T27)
+
+### §14.1 New level fields (T25)
+
+All three are optional. `parseLevel` copies them when present and **adds nothing** when they are missing, so a P2 level parses to exactly the same object as before. Code reads a missing `bottom` as `"ground"` and a missing `key` / `door` as none.
+
+| Field | Rule | `LevelError` message contains |
+|---|---|---|
+| `bottom` | `"ground"` or `"open"` | `bottom` |
+| `key` | `{x, y, w, h}`: integers, `w` and `h` above 0, inside `0..width` × `0..height`, overlaps no solid and no platform at `from` | `key` |
+| `door` | same rules as `key` | `door` |
+| key and door | both or neither: a key without a door, or a door without a key | the missing one's name |
+| `bottom: "open"` | every spawn (100×100) needs a solid **below** it: some solid with `overlapX > 0` and `solid.y >= spawn.y + CHAR_H` | `spawn` |
+
+The key and the door may overlap boxes, plates, spawns and each other. They are not solid.
+
+### §14.2 World fields and ids (T25)
+
+| Function | P3 behaviour |
+|---|---|
+| `createWorld` | adds `out: []`, `key: {x, y, w, h, carrier: null}` (a copy of the level's key) or `null`, `finished: false` |
+| `snapshot` | adds `out: [{id, kind, back}]` (copies), `key: {x, y, w, h, carrier}` or `null`, `finished: world.finished !== false` |
+| `allCharIds(world)` | **new export of `sim.js`**: ids of characters in play **and** out, sorted by number |
+| `addCharacter` | also throws if the id is in `out` |
+| `removeCharacter` | removes the id from `chars` **or** `out`; `true` if it was in either. If it carried the key, the key has no carrier at once (§15.1) |
+| `resetWorld` | a new world with the ids from `allCharIds`. So `out` is empty, the key has no carrier and `finished` is `false` |
+
+### §14.3 Falls (step 6b, first) (T26)
+
+- `bottom: "ground"` (or missing): nothing ever falls. The bottom edge is ground (§6.2).
+- `bottom: "open"`: during steps 2–6 the bottom edge **still** stops bodies like any edge, so no body ever leaves the world. Then in step 6b, every body with `y + h === level.height` falls out: characters first in list order, then boxes in list order. Each is removed from `chars` / `boxes` and appended to `out` as `{id, kind: "char", back: tick + FALL_RETURN_TICKS}` or `{id, kind: "box", back: tick + BOX_RETURN_TICKS}`.
+- If anything fell, recompute `grounded` and `pressed` before going on.
+- A body in `out` takes no part in anything: it does not block, support, push, ride or press plates, and the inputs for an out character are ignored. Riders of a body that fell just fall (gravity, §6.2).
+
+### §14.4 Returns (step 1b) (T27)
+
+Go through `out` in list order. For each entry with `back <= tick`:
+
+| Kind | Rule |
+|---|---|
+| `char` | Find a place with the **same rule as `addCharacter`** (§5): its own spawn, moving up 100 at a time while `y >= 0`, then the other spawns in list order; the place must not overlap a solid, platform, box or character. Found: a fresh character there (`vy 0`, `jumpWasDown false`, `coyote 0`, `buffer 0`), `chars` kept sorted, entry removed. Not found: the entry stays; try again next tick |
+| `box` | Its own rect from `level.boxes`. If that rect overlaps no solid, platform, box or character: the box is back there with `vy 0`, `boxes` kept in level order, entry removed. Else the entry stays and waits |
+
+Put the placement code in **one** place (`world.js`) and use it from both `addCharacter` and returns. A jump key held while a character returns counts as a new press, as for any new character.
+
+## §15 Key, door and finishing (T28–T29)
+
+### §15.1 Key (step 6b, after falls) (T28)
+
+1. No key in the level: nothing happens.
+2. If the key has a carrier and no character in `chars` has that id (it fell or left), `carrier = null`.
+3. If the key has no carrier: the first character in `chars` (lowest id number) whose rect `overlaps` the key's rect collects it: `carrier = <its id>`. Touching edges do not count.
+
+The key's `x, y, w, h` never change: they are its home. Being carried is shown by drawing it above the carrier (§16). The key is not solid: it never blocks, supports, pushes or presses anything. There is **no passing**: the carrier keeps the key until it falls, is removed, or the level resets.
+
+### §15.2 Finish (step 6b, last) (T29)
+
+- If `finished` is not `false`, it stays as it is (until `resetWorld`).
+- Else `finished = tick` when **all** of these hold: the level has a key, the key has a carrier, no `out` entry has kind `char`, and **every** character in `chars` `overlaps` the level's door.
+- Finishing changes nothing else. The physics keeps running; players may keep playing.
+
+## §16 Drawing the level (T30)
+
+Additions to `render` (§8). Everything in §8 still holds.
+
+| Item | Rule |
+|---|---|
+| Order | (1) background, (2) solids, (3) platforms, (4) plates, **(4b) door**, (5) boxes, (6) characters, **(7) key**, then texts |
+| Door | if `level.door` exists: one `fillRect` with its scaled rect |
+| Key | if `state.key` is not `null`: one `fillRect`. No carrier (or a carrier not in `state.chars`): its scaled home rect. Carried: the scaled rect `{x: c.x + Math.floor((c.w - key.w) / 2), y: c.y - key.h, w: key.w, h: key.h}` where `c` is the carrier in `state.chars` |
+| Colours | the key's `fillStyle` differs from the door's |
+| Out characters | they are not in `state.chars`, so they are not drawn and never get the YOU mark |
+| Finished | if `state.finished` is `true`: a `fillText` whose text contains `Level complete` |
+| Old states | a state without `key`, `out` or `finished` (P2) draws exactly as before |
+
+`public/local.html` (ready-made, updated by the kit) loads `/levels/<name>.json`, where `<name>` comes from `?level=<name>` if it matches `^[A-Za-z0-9_-]+$`, else `playground`. `startLocal` itself does not change.
+
+## §17 The level over LAN (T31)
+
+| Item | Rule |
+|---|---|
+| Protocol | `PROTOCOL_VERSION` is 2. `welcome.v` is `PROTOCOL_VERSION`. `state` is the snapshot (now with `out`, `key`, `finished`) plus `players` |
+| Session (amends §10) | "Existing characters" means `allCharIds(world)`: in play or out. `join` may take an unowned **out** character (it comes back on its timer). The `maxCharacters` check in `join`, the `minCharacters` check in `leave`, and the choice of a new `cN` all count `allCharIds` |
+| `server.js` (amends §12) | Level name from `process.env.LEVEL`, default `playground`. It must match `^[A-Za-z0-9_-]+$` and `levels/<name>.json` must exist; otherwise print one plain sentence containing the word `level` and the name given, set exit code 1, and do not listen. After listening, the printed lines also include `Level: <name>` |
+| Reset (**replaces** the R row of §13) | `RESET_KEY` keydown (not repeat) starts a **hold** at `window.performance.now()`. `keyup` of `RESET_KEY`, `blur`, or the page becoming hidden cancels it. In each frame: if a hold is running, has lasted at least `RESET_HOLD_MS`, and has not sent yet, call `sendReset()` once. Another reset needs a new press. `preventDefault()` for `RESET_KEY` as before |
+| HUD (adds to §13) | while a hold runs and has not sent: contains `Keep holding R`. `state.finished`: contains `Level complete`. Your id in `state.out`: contains `You fell — back in N s`, where `N = max(1, Math.ceil((back - tick) / 60))` from that entry and `state.tick` |
+
+The local page keeps R as an instant reset (§8): it is one keyboard, so a stray R hurts nobody else.

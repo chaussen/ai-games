@@ -1,4 +1,4 @@
-> Locked copy of the approved design doc (`lan-coop/charter-v1.md` in the Game Design project). Coding agents: read only what a task card points to. **This handoff covers stages P1 and P2 only.** No key, door, falls or computer helper yet.
+> Locked copy of the approved design doc (`lan-coop/charter-v1.md` in the Game Design project). Coding agents: read only what a task card points to. **This handoff covers stages P1, P2 and P3a** (key, door, falls and returns on a test level; decisions LC-D012–LC-D017). The first real level (P3b) and the computer helper (P4) are not in it yet.
 
 # LAN Co-op Playground: Design Doc v1 (working title)
 
@@ -245,6 +245,12 @@ Red-flag phrases: "intended solution", "players must stack", "group jump", "shar
 
 | ID | Date | Decision | Status |
 |---|---|---|---|
+| LC-D017 | 2026-12-05 | John: P3 comes in two drops. P3a: the level rules on a small ready-made test level (`testbed`). P3b: the first real level, drawn from the T-Toy sheets (§5.3) | [LOCKED] |
+| LC-D016 | 2026-12-05 | A level may have an open bottom. A body that reaches the bottom edge of such a level has fallen. Levels without it keep a solid bottom edge | [LEAN] |
+| LC-D015 | 2026-12-05 | A lost box comes back after 2 s, to its starting place once that place is clear | [LEAN] |
+| LC-D014 | 2026-12-05 | After the finish the world keeps running and shows "Level complete". No score, timer, menu or next level | [LEAN] |
+| LC-D013 | 2026-12-05 | The key cannot be passed in P3: the carrier keeps it until they fall, leave or the level resets. Revisit after T-Level | [LEAN] |
+| LC-D012 | 2026-12-05 | Team reset over LAN: R must be held for 1 s. The one-computer page keeps instant R | [LEAN] |
 | LC-D011 | 2026-12-01 | John: approved this design doc and asked for the coder handoff. [LEAN] items are in force and keep that tag | [LOCKED] |
 | LC-D010 | 2026-12-01 | Helper uses reactive habits; built after the co-op level passes | [LEAN] |
 | LC-D009 | 2026-12-01 | Helpers fill only the places below a level's minimum | [LEAN] |

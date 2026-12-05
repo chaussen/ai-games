@@ -18,7 +18,9 @@
     import { startLocal } from '/src/client/local-app.js';
     const hud = document.getElementById('hud');
     try {
-      const levelData = await (await fetch('/levels/playground.json')).json();
+      const asked = new URLSearchParams(location.search).get('level');
+      const name = asked && /^[A-Za-z0-9_-]+$/.test(asked) ? asked : 'playground';
+      const levelData = await (await fetch(`/levels/${name}.json`)).json();
       startLocal({ window, canvas: document.getElementById('game'), levelData });
     } catch (error) {
       hud.textContent = `Could not start: ${error.message}`;

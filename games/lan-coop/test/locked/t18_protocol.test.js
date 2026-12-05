@@ -8,7 +8,7 @@ import { prng, seedCount } from './helpers.js';
 const parse = (value) => parseClientMessage(JSON.stringify(value));
 
 test('the four message kinds are accepted', () => {
-  assert.equal(PROTOCOL_VERSION, 1);
+  assert.equal(PROTOCOL_VERSION, 2); // 2 since P3 (SPEC §17)
   assert.deepEqual(parse({ t: 'hello', v: 1 }), { t: 'hello', v: 1 });
   assert.deepEqual(parse({ t: 'hello', v: 7 }), { t: 'hello', v: 7 });
   assert.deepEqual(parse({ t: 'input', left: true, right: false, jump: true }), { t: 'input', left: true, right: false, jump: true });

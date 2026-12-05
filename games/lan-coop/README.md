@@ -2,7 +2,7 @@
 
 A goal-free physics playground that 2–4 people play together in their browsers over a home or school LAN: walk, jump, stand on each other, push boxes (the heavy one needs two), and ride a lift that a floor plate raises. It exists to answer two questions before any level is built: does it hold up over a LAN (T-LAN), and is the physics fun with no goal (T-Toy)?
 
-**Status (2026-12-05):** T00–T23 built, all locked tests and stress pass. GATE P1 and GATE P2 passed (review: `docs/REVIEW-P2.md`). **Next: the P3 kit** (key, door, falls, first level), planned in `docs/PLAN-P3.md`.
+**Status (2026-12-05):** T00–T23 built, all locked tests and stress pass. GATE P1 and GATE P2 passed (review: `docs/REVIEW-P2.md`). **The P3a kit is written (John still has to seal it, see PROGRESS):** cards T24–T31 add a key, a door, falls and returns, played on the ready-made test level `levels/testbed.json` (plan: `docs/PLAN-P3.md`). Next card: T24.
 
 It was built as a handoff kit: tests, rules and task cards that let coding agents build the game in 23 small steps (see "Your routine" below).
 
@@ -14,6 +14,7 @@ It was built as a handoff kit: tests, rules and task cards that let coding agent
 | Players | open the printed `http://<host-ip>:3000/` in a browser on the same network. Up to 4; a 5th sees "Game is full" |
 | One computer, two players, no network | `npm run serve`, open http://localhost:8000/local.html |
 | Different port | `PORT=3100 npm start` (`PORT=0` picks any free port) |
+| Another level (after T31) | `LEVEL=testbed npm start`; local page: `http://localhost:8000/local.html?level=testbed` (after T30) |
 
 **Controls.** LAN page: move A/D or ←/→, jump W, ↑ or Space, **R resets the playground for everyone**. Local page: player 1 A/D/W, player 2 ←/→/↑, R resets.
 
@@ -33,7 +34,7 @@ It was built as a handoff kit: tests, rules and task cards that let coding agent
 | 1 | Start a **new** coder session in the `lan-coop` folder |
 | 2 | Paste prompt 1 from `docs/PROMPTS.md` with the task number |
 | 3 | When it reports, run `npm run check -- Txx` **yourself** |
-| 4 | Run the `git diff lan-coop-kit -- …` line from `docs/REVIEW.md`. It must print nothing |
+| 4 | Run the `git diff $KIT -- …` line from `docs/REVIEW.md` (`KIT` = the last seal commit). It must print nothing |
 | 5 | Spare cycles: new session, prompt 2 (hardening) |
 | 6 | PLAYABLE tasks: new session with your strongest model, prompt 3 (review); then play it (`docs/PLAYTEST.md`) |
 | 7 | `BLOCKED.md` appears: prompt 4 with a stronger model, or send it to Claude |
@@ -49,6 +50,8 @@ It was built as a handoff kit: tests, rules and task cards that let coding agent
 | T17 | **Gate P1:** you approve the feel |
 | T22 | two browser windows through the host |
 | T23 | **Gate P2:** four computers; T-LAN and T-Toy |
+| T30 | key, door, falls and returns on one computer (testbed) |
+| T31 | the same over LAN, hold R to reset |
 
 ## Using Claude Code or another harness
 

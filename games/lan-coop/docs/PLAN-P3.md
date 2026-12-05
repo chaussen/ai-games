@@ -10,7 +10,7 @@
 
 **Spec:** `docs/DESIGN.md` §5.2–§5.4 and §7 (T-Level). The kit adds SPEC §14–§17 and amends §4, §5, §6.1, §8, §9, §12, §13.
 
-**Date:** 2026-12-05 · **State:** draft for John. Nothing below is built. Section 2 needs your answers first.
+**Date:** 2026-12-05 · **State:** decisions D2–D7 accepted as recommended (John, 2026-12-05). **Batch 0 is done except the seal (K8, John)**: the P3a kit and cards T24–T31 are committed; coding starts after John seals. Batch 2 waits on D1 (the T-Toy sheets).
 
 ## 1. Where we are
 
@@ -19,7 +19,7 @@
 | T00–T23 | done, `check` + `stress` PASS, reviewed (`REVIEW-P2.md`) |
 | GATE P1 | PASS |
 | GATE P2 (T-LAN, T-Toy) | **PASS**, reported by John on 2026-12-05. The T-Toy sheets are not in the repo yet |
-| Left from the P2 review | `tools/check.mjs` WARN patch (#9), tag `lan-coop-kit` = `ab4db2f` not pushed (#10) |
+| Left from the P2 review | `tools/check.mjs` WARN patch (#9): **applied in the P3 kit**. Tags (#10): dropped by John; reviewers diff against the last seal commit instead (`docs/REVIEW.md`) |
 
 ## 2. Decisions for John (each has a recommendation, in force unless you change it)
 
@@ -54,6 +54,8 @@ What stays out of P3: the helper (`bot.js`, P4), key passing (D3), ropes and no-
 
 ## 4. Batch 0: write the P3a kit (one strong-model session, then John)
 
+**Done 2026-12-05.** What the kit session did, step by step, is in the table; the outcome is below it.
+
 Same as the P2 kit: SPEC and locked tests are the contract, checked against a private reference build before sealing.
 
 | Step | Who | Action | Done when |
@@ -65,7 +67,17 @@ Same as the P2 kit: SPEC and locked tests are the contract, checked against a pr
 | K5 | kit session | Ready-made `levels/testbed.json`: one screen with a pit, a high key, a door on a ledge, a plate-lift and two boxes. It is a test rig, **not** the first level. Its own `parseLevel` test (PLAN lesson 9) | it parses, and a recorded 2-character input script finishes it |
 | K6 | kit session | Reference build in the scratchpad, **outside the repo**: all locked tests PASS, `stress -- T31` PASS. Then on the real tree: each new task's `--only` run FAILS for the reason its card names | both seen; the reference is thrown away, never committed |
 | K7 | kit session | Task cards T24–T31 (format of `T13.md`); PLAYTEST sheets PLAYABLE-7, PLAYABLE-8; PROMPTS; README; PROGRESS rows with `todo`; the gate line "check the Playtest cell of the row before, else stop" in each card after a checkpoint | a fresh model can start T24 from `PROMPTS.md` prompt 1 alone |
-| K8 | John, own machine | `npm run seal -- --john`; commit; `git tag lan-coop-p3-kit && git push origin lan-coop-p3-kit`; also push `lan-coop-kit ab4db2f` | `git ls-remote --tags origin` shows both |
+| K8 | **John** | `npm run seal -- --john`; `npm run check -- T24` PASS; commit `P3 kit: seal`; push. No tags (John: ignore tags). The kit session was not allowed to seal (R2), so this is still open | `npm run doctor` PASS on a fresh clone |
+
+**Outcome of batch 0.**
+
+| Item | Result |
+|---|---|
+| Reference build (in the session scratchpad, never committed) | `npm run check -- T31` PASS, `npm run stress -- T31` PASS |
+| Each card alone | staged copies of the reference (T26 without returns, key and finish; T27 without key and finish; …) pass exactly their card's tests; the T23 code fails every new card |
+| Every rung command | selects exactly the number of tests its card says |
+| Old locked tests changed by the kit | `helpers.js` (P3 level fields, `pitFloor`, `assertSane` checks `out` and the key carrier), `netkit.js`, `t18`, `t21`, `t22` (protocol 2; the instant-R test moved to T31 as hold-R), `t02`, `t19`, `t21` (snapshot keys: P2 keys still exact, P3 keys pinned in T25/T31), `t23` (waits on the player count, a latent race) |
+| `testbed` | real-browser screenshot checked; a recorded two-player run finishes it in 667 ticks (locked in T29) |
 
 ## 5. Batch 1: cards for the coding pool (P3a)
 
@@ -79,19 +91,19 @@ One card per session, test-first, exactly as P1–P2. "Tier" says which model to
 | T27 | Coming back | `src/shared/events.js`, `sim.js`, `world.js` | `t27_returns.test.js` | L | |
 | T28 | The key | `src/shared/events.js`, `sim.js` | `t28_key.test.js` | M | |
 | T29 | The door and finishing | `src/shared/events.js` | `t29_finish.test.js` | S | |
-| T30 | Drawing the level and the local page | `src/client/render.js`, `local-app.js`, `public/local.html` | `t30_render_level.test.js` | M | PLAYABLE-7 |
-| T31 | Level over LAN | `src/server/`, `src/client/net.js`, `lan-app.js` | `t31_lan_level.test.js` (+ soak on `testbed`) | L | PLAYABLE-8 |
+| T30 | Drawing the level | `src/client/render.js` (`public/local.html` is ready-made) | `t30_render_level.test.js` | M | PLAYABLE-7 |
+| T31 | The level over LAN | `src/server/`, `src/client/` | `t31_lan_level.test.js`, `t31_soak_level.test.js` | L | PLAYABLE-8 |
 
 Interfaces each card hands on (the card repeats its own row):
 
 | Card | Produces |
 |---|---|
-| T25 | `parseLevel` accepts `bottom`, `key`, `door`; `createWorld` sets `out: []`, `key`, `finished: false`; `snapshot` has the §5 fields; `world.js` exports `allCharIds(world)` (in play + out, sorted by number) used by every id check |
+| T25 | `parseLevel` accepts `bottom`, `key`, `door`; `createWorld` sets `out: []`, `key`, `finished: false`; `snapshot` has the §5 fields; `sim.js` exports `allCharIds(world)` (written in `world.js`; in play + out, sorted by number) used by every id check |
 | T26 | `events.js`: `takeFallen(world)`; `sim.step` calls it in 6b, then `recomputePlates` |
-| T27 | `events.js`: `bringBack(world)` in 1b; the spawn placement moves from `sim.js` to `world.js` as `placeAtSpawn(world, id)` so `addCharacter` and returns share one copy |
+| T27 | `events.js`: `bringBack(world)` in 1b; the spawn placement moves from `sim.js` to `world.js` as `placeAtSpawn(world, id, w, h)` so `addCharacter` and returns share one copy |
 | T28 | `events.js`: `updateKey(world)` in 6b; `removeCharacter` drops the key |
 | T29 | `events.js`: `updateFinish(world)` in 6b |
-| T30 | `render(ctx, level, state, {you})` draws door, key, `Level complete`; `startLocal` takes the level from `?level=` (default `playground`) |
+| T30 | `render(ctx, level, state, {you})` draws door, key, `Level complete`; the ready-made `local.html` takes the level from `?level=` (default `playground`) |
 | T31 | `createGameServer({levelPath})` unchanged; `server.js` reads `LEVEL`; `state` carries the new fields; LAN HUD texts from §17; hold-to-reset (D2) |
 
 Hardening items to put on the cards (from the P2 lessons, `PLAN.md`):
@@ -109,7 +121,7 @@ Hardening items to put on the cards (from the P2 lessons, `PLAN.md`):
 | Step | Who | Action |
 |---|---|---|
 | L1 | design session (Game Design project) + John | Draw `level1` from the T-Toy sheets. It must pass the G5 check (the second character cannot just walk to the door at the end; count boxes), have at least **two** different ways through, and give the last character a way to the door. One screen, 2–4 characters |
-| L2 | kit session | `levels/level1.json` (ready-made) and a locked `t32_level1.test.js`: parses; **two** recorded 2-character input scripts that use different methods both finish; a 3- and a 4-character script finish; random play for 10 000 ticks stays sane. Card T32: make `level1` the default for `npm start` and the local page; soak on `level1`; screenshot. Seal, tag `lan-coop-p3b-kit` |
+| L2 | kit session | `levels/level1.json` (ready-made) and a locked `t32_level1.test.js`: parses; **two** recorded 2-character input scripts that use different methods both finish; a 3- and a 4-character script finish; random play for 10 000 ticks stays sane. Card T32: make `level1` the default for `npm start` and the local page; soak on `level1`; screenshot. Seal |
 | L3 | pool | T32 (tier S) |
 | L4 | John | **GATE P3 = T-Level** (`DESIGN.md` §7): 3 groups, at least 2 finish within 15 min without method hints, help each other, choose to keep playing. Record each group's method. T-Replay another day |
 
@@ -133,7 +145,7 @@ Each line becomes a locked test in the card named.
 |---|---|---|
 | 1 | John | new session per card, starting in `games/lan-coop` (prompt 1 begins with `cd games/lan-coop`); model per the Tier column |
 | 2 | agent | one card, test-first, report in the `AGENTS.md` shape with real check output and the `Agent:` trailer |
-| 3 | John | `npm run check -- Txx` yourself; `git diff lan-coop-p3-kit -- <locked list>` prints nothing |
+| 3 | John | `npm run check -- Txx` yourself; `git diff $KIT -- <locked list>` prints nothing (`KIT` = last seal commit, `docs/REVIEW.md`) |
 | 4 | strongest model | prompt 3 review after T27 (physics) and after T31 (LAN): browser screenshot, one PROGRESS claim per task checked against the code, `grep` that `supportOf`/`moveBlocked`/`placeAtSpawn` exist only in `world.js` |
 | 5 | John | PLAYABLE-7 (local, testbed), PLAYABLE-8 (two windows, testbed), then batch 2 and GATE P3 |
 | 6 | stronger model | prompt 4 on any BLOCKED.md |

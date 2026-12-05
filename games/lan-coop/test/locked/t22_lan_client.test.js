@@ -1,6 +1,7 @@
 // LOCKED. T22: the page each player opens.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PROTOCOL_VERSION } from '../../src/shared/constants.js';
 import { parseLevel } from '../../src/shared/level.js';
 import { createWorld, snapshot } from '../../src/shared/sim.js';
 import { createNetClient } from '../../src/client/net.js';
@@ -10,7 +11,7 @@ import { makeLevel, GROUND } from './helpers.js';
 
 const level = parseLevel(makeLevel({ chars: [[100, GROUND], [400, GROUND]] }));
 const state = (extra = {}) => ({ t: 'state', ...snapshot(createWorld(level)), players: ['c1', 'c2'], ...extra });
-const welcome = { t: 'welcome', v: 1, you: 'c2', level };
+const welcome = { t: 'welcome', v: PROTOCOL_VERSION, you: 'c2', level };
 const input = (left = false, right = false, jump = false) => ({ t: 'input', left, right, jump });
 
 test('net client: says hello once open, sends nothing before that', () => {
@@ -22,7 +23,7 @@ test('net client: says hello once open, sends nothing before that', () => {
   net.ping(1);
   assert.deepEqual(Socket.last.sent, []);
   Socket.last.serverOpen();
-  assert.deepEqual(Socket.last.sent, [{ t: 'hello', v: 1 }]);
+  assert.deepEqual(Socket.last.sent, [{ t: 'hello', v: PROTOCOL_VERSION }]);
   net.sendInput({ left: true, right: false, jump: false });
   net.sendReset();
   net.ping(7);
@@ -117,12 +118,7 @@ test('page: switching away releases the keys', () => {
   }
 });
 
-test('page: R asks for a reset once per press', () => {
-  const { window, socket } = boot();
-  window.key('keydown', 'KeyR');
-  window.key('keydown', 'KeyR', { repeat: true });
-  assert.deepEqual(socket.sent, [{ t: 'reset' }]);
-});
+// P3: 'R asks for a reset once per press' became hold-R-to-reset, tested in t31_lan_level.test.js.
 
 test('page: measures and shows the delay', () => {
   const { window, socket, hud } = boot();

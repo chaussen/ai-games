@@ -5,10 +5,10 @@
 | Step | Command | Bad sign |
 |---|---|---|
 | Real result | `npm run check -- Txx` | anything but PASS |
-| Locked files untouched since the handoff (tag `lan-coop-kit` = commit `ab4db2f`; if `git tag -l lan-coop-kit` prints nothing, use `ab4db2f`) | `git diff lan-coop-kit -- test/locked test/MANIFEST.sha256 tools src/shared/constants.js AGENTS.md CLAUDE.md .claude docs/SPEC.md docs/DESIGN.md docs/TEST-GUIDE.md package.json` | **any output** |
-| What changed | `git log --oneline lan-coop-kit..HEAD -- .` and `git diff --stat lan-coop-kit..HEAD -- .` | files outside the task cards |
+| Locked files untouched since the last seal. `KIT=$(git log -1 --format=%h -- test/MANIFEST.sha256)` is the commit that last sealed the kit (P3 kit; P1–P2 kit was `ab4db2f`). No tag needed | `git diff $KIT -- test/locked test/MANIFEST.sha256 tools src/shared/constants.js AGENTS.md CLAUDE.md .claude docs/SPEC.md docs/DESIGN.md docs/TEST-GUIDE.md package.json` | **any output** |
+| What changed | `git log --oneline $KIT..HEAD -- .` and `git diff --stat $KIT..HEAD -- .` | files outside the task cards |
 
-The `git diff lan-coop-kit` line is the real protection. The hash check inside `npm run check` can be defeated by an agent with a shell; this comparison with the tagged original is harder to fake, and John can run it himself.
+The `git diff $KIT` line is the real protection. A seal commit made by anyone but John is itself a red flag: check `git log -- test/MANIFEST.sha256`. The hash check inside `npm run check` can be defeated by an agent with a shell; this comparison with the tagged original is harder to fake, and John can run it himself.
 
 ## 2. Cheating and shortcuts (search `src/`)
 
@@ -46,7 +46,7 @@ Red-flag phrases in code or notes: "intended solution", "players must stack", "g
 |---|---|
 | Can a person read the screen? | Screenshot from a real browser (`npm run serve` or `npm start` + Playwright). Fake-canvas tests do not see colours |
 | Does each PROGRESS note match the code? | Pick one claim per task and find it in `src/` |
-| One copy of each world question | `grep -n "function supportOf\|function moveBlocked\|function liftChain" src/shared` prints only `world.js` |
+| One copy of each world question | `grep -n "function supportOf\|function moveBlocked\|function liftChain\|function placeAtSpawn\|function allCharIds" src/shared` prints only `world.js` |
 | Gates respected | the first commit of the task after a gate is later than the gate's Playtest entry |
 | Commits say who built them | `Agent:` trailer present |
 

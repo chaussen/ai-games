@@ -265,5 +265,92 @@
       "src/client/"
     ],
     "checkpoint": "GATE P2 (T-LAN, T-Toy)"
+  },
+  {
+    "id": "T24",
+    "title": "Check the P3 kit",
+    "tests": [],
+    "files": [],
+    "checkpoint": null
+  },
+  {
+    "id": "T25",
+    "title": "Level format v2 and the new world fields",
+    "tests": [
+      "test/locked/t25_level2.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T26",
+    "title": "Falling out",
+    "tests": [
+      "test/locked/t26_falls.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T27",
+    "title": "Coming back",
+    "tests": [
+      "test/locked/t27_returns.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T28",
+    "title": "The key",
+    "tests": [
+      "test/locked/t28_key.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T29",
+    "title": "The door and finishing",
+    "tests": [
+      "test/locked/t29_finish.test.js"
+    ],
+    "files": [
+      "src/shared/"
+    ],
+    "checkpoint": null
+  },
+  {
+    "id": "T30",
+    "title": "Drawing the level",
+    "tests": [
+      "test/locked/t30_render_level.test.js"
+    ],
+    "files": [
+      "src/client/render.js",
+      "src/client/local-app.js"
+    ],
+    "checkpoint": "PLAYABLE-7"
+  },
+  {
+    "id": "T31",
+    "title": "The level over LAN",
+    "tests": [
+      "test/locked/t31_lan_level.test.js",
+      "test/locked/t31_soak_level.test.js"
+    ],
+    "files": [
+      "src/server/",
+      "src/client/"
+    ],
+    "checkpoint": "PLAYABLE-8"
   }
 ]

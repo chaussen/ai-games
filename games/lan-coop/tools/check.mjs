@@ -48,11 +48,13 @@ function checkRules() {
 }
 
 function checkScope(task) {
-  const git = spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root, encoding: 'utf8' });
+  const git = spawnSync('git', ['status', '--porcelain', '--untracked-files=all', '--', '.'], { cwd: root, encoding: 'utf8' });
   if (git.status !== 0) return warn('no git repository yet, so changed files cannot be checked (see T00)');
+  // Inside a bigger repository git prints paths from the repository root: strip this folder's prefix.
+  const prefix = spawnSync('git', ['rev-parse', '--show-prefix'], { cwd: root, encoding: 'utf8' }).stdout.trim();
   const always = ['test/extra/', 'PROGRESS.md', 'BLOCKED.md', 'package-lock.json'];
   const allowed = [...task.files, ...always];
-  const outside = git.stdout.split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, '')).filter((f) => !allowed.some((a) => (a.endsWith('/') ? f.startsWith(a) : f === a)));
+  const outside = git.stdout.split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, '')).map((f) => (prefix && f.startsWith(prefix) ? f.slice(prefix.length) : f)).filter((f) => !allowed.some((a) => (a.endsWith('/') ? f.startsWith(a) : f === a)));
   if (outside.length) warn(`changed but not part of ${task.id}: ${outside.join(', ')}`);
 }
 
