@@ -2,6 +2,7 @@
 // Every other physics file asks these questions here, so there is exactly one answer to each.
 // Contract: docs/SPEC.md sections 5, 6.2, 6.4 and 6.5.
 
+import { U, CHAR_W, CHAR_H } from './constants.js';
 import { overlaps, overlapX, isOnTopOf } from './geom.js';
 
 /** Characters then boxes: the list order used for every tie between bodies. */
@@ -105,4 +106,42 @@ export function walkDir(input) {
 export function allCharIds(world) {
   const ids = [...world.chars.map((c) => c.id), ...world.out.filter((o) => o.kind === 'char').map((o) => o.id)];
   return ids.sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+}
+
+/** Sort a chars array by the number in its id (c2 before c10). */
+export function sortChars(chars) {
+  chars.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  return chars;
+}
+
+/** A fresh character at x,y with the standard body (SPEC 5): used at creation, add and return. */
+export function freshChar(id, x, y) {
+  return { id, x, y, w: CHAR_W, h: CHAR_H, vy: 0, grounded: false, jumpWasDown: false, coyote: 0, buffer: 0 };
+}
+
+/** A fresh box at its own level rect (a copy, so reset and replay never share objects). */
+export function freshBox(b) {
+  return { id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, weight: b.weight, vy: 0, grounded: false };
+}
+
+/** Does this rect overlap a solid, platform, box or character? (SPEC 5 and 14.4) */
+export function placeTaken(world, rect) {
+  const blockers = [...world.level.solids, ...world.platforms, ...bodiesOf(world)];
+  return blockers.some((b) => overlaps(rect, b));
+}
+
+/**
+ * SPEC 5 placement for character `id`, used by addCharacter and by returns (14.4):
+ * its own spawn, moving up 100 at a time while y >= 0, then the other spawns in list order.
+ * Returns {x, y} or null when there is no free place.
+ */
+export function placeAtSpawn(world, id, w, h) {
+  const spawns = world.level.spawns;
+  const own = Number(id.slice(1)) - 1;
+  const order = [own, ...spawns.keys()].filter((i, n) => n === 0 || i !== own);
+  for (const i of order) {
+    const x = spawns[i].x;
+    for (let y = spawns[i].y; y >= 0; y -= U) if (!placeTaken(world, { x, y, w, h })) return { x, y };
+  }
+  return null;
 }

@@ -2,14 +2,13 @@
 // You may split the inside into other files in src/shared/. Contract: docs/SPEC.md sections 5 and 6.
 
 import { CHAR_W, CHAR_H } from './constants.js';
-import { overlaps } from './geom.js';
 import { recomputePlates } from './plates.js';
 import { movePlatforms } from './platforms.js';
 import { beginVertical, moveInOrder, recomputeGrounded } from './motion.js';
 import { walkStep } from './walk.js';
 import { applyJumps, rememberJump } from './jump.js';
-import { bodiesOf, supportOf, allCharIds } from './world.js';
-import { takeFallen } from './events.js';
+import { supportOf, allCharIds, sortChars, freshChar, freshBox, placeAtSpawn } from './world.js';
+import { takeFallen, bringBack } from './events.js';
 
 export { allCharIds };
 
@@ -30,17 +29,6 @@ function numId(id) {
   return Number(id.slice(1));
 }
 
-/** Sort a chars array by the number in its id (c2 before c10). */
-export function sortChars(chars) {
-  chars.sort((a, b) => numId(a.id) - numId(b.id));
-  return chars;
-}
-
-/** A fresh character at x,y with the standard body. */
-function makeChar(id, x, y) {
-  return { id, x, y, w: CHAR_W, h: CHAR_H, vy: 0, grounded: false, jumpWasDown: false, coyote: 0, buffer: 0 };
-}
-
 export function createWorld(level, options = {}) {
   const ids = options.ids || defaultIds(level);
   checkIds(level, ids);
@@ -48,12 +36,12 @@ export function createWorld(level, options = {}) {
   world.chars = [];
   for (const id of ids) {
     const spawn = level.spawns[numId(id) - 1];
-    world.chars.push(makeChar(id, spawn.x, spawn.y));
+    world.chars.push(freshChar(id, spawn.x, spawn.y));
   }
   sortChars(world.chars);
 
   // Boxes are copied from the level so reset and replay never share objects.
-  world.boxes = level.boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, weight: b.weight, vy: 0, grounded: false }));
+  world.boxes = level.boxes.map(freshBox);
   world.platforms = level.platforms.map((p) => ({ id: p.id, x: p.from.x, y: p.from.y, w: p.w, h: p.h }));
   world.plates = level.plates.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, pressed: false }));
 
@@ -75,6 +63,7 @@ function defaultIds(level) {
 /** Advance the world by exactly one tick. Changes `world` and returns it. */
 export function step(world, inputs = {}) {
   world.tick += 1;
+  bringBack(world);
   recomputePlates(world);
   movePlatforms(world);
   recomputeGrounded(world);
@@ -120,37 +109,11 @@ function checkNewId(world, id) {
   if (allCharIds(world).includes(id)) throw new Error(`character ${id} already present`);
 }
 
-/** The area for a new body at x,y, tested against solids, platforms, boxes and characters. */
-function freeSpot(world, w, h, x, y) {
-  const r = { x, y, w, h };
-  const blockers = [...world.level.solids, ...world.platforms, ...bodiesOf(world)];
-  for (const b of blockers) if (overlaps(r, b)) return false;
-  return true;
-}
-
-/** Try a spawn: place at it, else move up 100 at a time while y >= 0. Returns {x,y} or null. */
-function trySpawn(world, sx, sy) {
-  let y = sy;
-  while (y >= 0) {
-    if (freeSpot(world, CHAR_W, CHAR_H, sx, y)) return { x: sx, y };
-    y -= CHAR_H;
-  }
-  return null;
-}
-
 export function addCharacter(world, id) {
   checkNewId(world, id);
-  const level = world.level;
-  const own = numId(id) - 1;
-  const order = [own];
-  for (let i = 0; i < level.spawns.length; i++) if (i !== own) order.push(i);
-  let spot = null;
-  for (const idx of order) {
-    spot = trySpawn(world, level.spawns[idx].x, level.spawns[idx].y);
-    if (spot) break;
-  }
+  const spot = placeAtSpawn(world, id, CHAR_W, CHAR_H);
   if (!spot) throw new Error(`no free place for ${id}`);
-  const made = makeChar(id, spot.x, spot.y);
+  const made = freshChar(id, spot.x, spot.y);
   world.chars.push(made);
   sortChars(world.chars);
   made.grounded = supportOf(world, made) !== false;

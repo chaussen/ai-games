@@ -16,7 +16,8 @@ test('a character carrying two others walks into the pit: all three fall out, ne
   run(world, 5, {});
   assert.deepEqual(world.chars.map((c) => c.y), [GROUND, GROUND - 100, GROUND - 200], 'the column stands still first');
   // run() checks every tick that nothing overlaps and nothing leaves the world.
-  run(world, 150, { c1: R });
+  // Stop as soon as the column is gone: since T27 a fallen character comes back after FALL_RETURN_TICKS.
+  for (let t = 0; t < 150 && world.chars.length > 0; t++) run(world, 1, { c1: R });
   assert.deepEqual(world.chars, []);
   assert.deepEqual(world.out.map((o) => o.id).sort(), ['c1', 'c2', 'c3']);
   assert.ok(world.out.every((o) => o.kind === 'char'));
