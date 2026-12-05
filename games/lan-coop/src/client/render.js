@@ -10,6 +10,9 @@ const PLATE_OFF = '#8a8a92';
 const PLATE_ON = '#d14d3a';
 const BOX_FILL = '#b08a5e';
 const BOX_TEXT = '#1b1d23';  // dark on the light box, so the weight can be read
+const DOOR_FILL = '#3d6b4f';
+const KEY_FILL = '#ffd23f';
+const FINISH_TEXT = '#ffffff';
 const YOU_MARK = '#ffffff'; // one colour for the YOU outline and label, never a character colour
 
 /** Scale a rect {x,y,w,h} into [x,y,w,h] pixels. */
@@ -20,6 +23,28 @@ function px(r) {
 function charColor(id) {
   const n = Number(String(id).slice(1));
   return CHAR_COLORS[(n - 1 + CHAR_COLORS.length) % CHAR_COLORS.length];
+}
+
+/** The key: at home, or centred above its carrier when that character is on the field. */
+function keyRect(state) {
+  const k = state.key;
+  const c = k.carrier ? state.chars.find((ch) => ch.id === k.carrier) : null;
+  if (!c) return k;
+  return { x: c.x + Math.floor((c.w - k.w) / 2), y: c.y - k.h, w: k.w, h: k.h };
+}
+
+function drawKey(ctx, state) {
+  if (!state.key) return;
+  ctx.fillStyle = KEY_FILL;
+  ctx.fillRect(...px(keyRect(state)));
+}
+
+function drawFinished(ctx, level) {
+  ctx.fillStyle = FINISH_TEXT;
+  ctx.font = 'bold 48px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Level complete', level.width * RENDER_SCALE / 2, level.height * RENDER_SCALE / 2);
 }
 
 export function render(ctx, level, state, options = {}) {
@@ -39,6 +64,10 @@ export function render(ctx, level, state, options = {}) {
     ctx.fillStyle = p.pressed ? PLATE_ON : PLATE_OFF;
     ctx.fillRect(...px(p));
   }
+  if (level.door) {
+    ctx.fillStyle = DOOR_FILL;
+    ctx.fillRect(...px(level.door));
+  }
   for (const b of state.boxes) {
     ctx.fillStyle = BOX_FILL;
     ctx.fillRect(...px(b));
@@ -54,6 +83,7 @@ export function render(ctx, level, state, options = {}) {
     ctx.fillStyle = charColor(c.id);
     ctx.fillRect(...px(c));
   }
+  drawKey(ctx, state);
 
   if (options.you) {
     for (const c of state.chars) {
@@ -69,4 +99,6 @@ export function render(ctx, level, state, options = {}) {
       ctx.fillText('YOU', x + w / 2, y - 4);
     }
   }
+
+  if (state.finished === true) drawFinished(ctx, level);
 }
