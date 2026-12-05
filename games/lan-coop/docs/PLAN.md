@@ -113,5 +113,5 @@ Build these in when the P3 task cards are written. The P2 kit had each of these 
 
 | Stage | Content | Needs |
 |---|---|---|
-| P3 | first level: key, door, falls, reset | P2 gates; layout designed from what T-Toy players did |
+| P3 | first level: key, door, falls, reset. **Plan: `docs/PLAN-P3.md`** | P2 gates (PASS 2026-12-05); layout designed from what T-Toy players did |
 | P4 | computer helper (`bot.js`) | T-Level GO; habits revised from observed helping |

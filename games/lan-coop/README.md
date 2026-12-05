@@ -2,7 +2,7 @@
 
 A goal-free physics playground that 2–4 people play together in their browsers over a home or school LAN: walk, jump, stand on each other, push boxes (the heavy one needs two), and ride a lift that a floor plate raises. It exists to answer two questions before any level is built: does it hold up over a LAN (T-LAN), and is the physics fun with no goal (T-Toy)?
 
-**Status (2026-12-04):** T00–T23 built, all locked tests and stress pass. GATE P1 passed. **GATE P2 is next** (`docs/PLAYTEST.md`). Review at this gate: `docs/REVIEW-P2.md`.
+**Status (2026-12-05):** T00–T23 built, all locked tests and stress pass. GATE P1 and GATE P2 passed (review: `docs/REVIEW-P2.md`). **Next: the P3 kit** (key, door, falls, first level), planned in `docs/PLAN-P3.md`.
 
 It was built as a handoff kit: tests, rules and task cards that let coding agents build the game in 23 small steps (see "Your routine" below).
 
