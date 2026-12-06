@@ -164,6 +164,6 @@ Each line becomes a locked test in the card named.
 | Gate | After | Rule | State |
 |---|---|---|---|
 | P2 | T23 | **PASS** (2026-12-05) | open — findings recorded 2026-12-06, build `08fe447` |
-| PLAYABLE-7 | T30 | no T31 before John fills the cell | **filled 2026-12-06** in `docs/PLAYTEST.md` (rules seen working, two `testbed` layout findings). T31 is open. If D8 (no fall wait) is wanted, John changes the constants, SPEC §14 and the locked fall tests and re-seals **before** T31 is taken |
-| PLAYABLE-8 | T31 | no T32 before John fills the cell | not filled — PLAYABLE-8 is after T31, not now |
+| PLAYABLE-7 | T30 | no T31 before John fills the cell | **filled 2026-12-06** in `docs/PLAYTEST.md` (rules seen working, two `testbed` layout findings). T31 is open and was taken the same day. D8 (no fall wait) came **after** the card was taken — John said to keep building — so T31's pass is against the sealed 2 s rule and D8's amendments to the locked fall tests plus a re-seal come afterwards (§2 D8 row) |
+| PLAYABLE-8 | T31 | no T32 before John fills the cell | partly filled 2026-12-06 from John's own words (two players, "all good"; the fall countdown seen; a tap of R no longer resets). Still open in the cell: the key-return row, the "Level complete" row, and the hold-to-reset judgement — asked in John's questionnaire, not by pointing him at this file. **No T32 until the cell is complete.** |
 | P3 | T32 | T-Level GO. **No helper (P4) work before this** | not started |

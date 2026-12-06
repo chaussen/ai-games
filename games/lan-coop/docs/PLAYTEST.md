@@ -169,12 +169,14 @@ Start the host with the test level: `LEVEL=testbed npm start` (Windows PowerShel
 
 | Check | Result |
 |---|---|
-| Both windows show the same key, door, falls and returns | |
-| Your HUD says "You fell — back in 2 s" when **you** fall, and counts down | |
-| A short tap of R does nothing; holding R for 1 s resets for everyone ("Keep holding R to reset" shows meanwhile) | |
+| Both windows show the same key, door, falls and returns | John played with two players and said "all good"; the falls are his own words below. The key and the returns were not reported one by one |
+| Your HUD says "You fell — back in 2 s" when **you** fall, and counts down | yes — John: "i can see 2 seconds after fall", so the countdown was in his own window at the moment he fell |
+| A short tap of R does nothing; holding R for 1 s resets for everyone ("Keep holding R to reset" shows meanwhile) | yes for the tap — John: "short R does not reset any more". The 1 s hold side is not reported on its own |
 | The key carrier closes their window: the key goes back to its place | |
 | Both at the door with the key: "Level complete" on both screens | |
 | Is hold-to-reset better than the old instant R? Too slow, too fast, or fine? | |
+
+**Open rows after John's 2026-12-06 words:** the key-return row, the "Level complete" row and the hold-to-reset judgement were not said on their own; they were asked in the questionnaire for John to answer, and the rows get filled from his words there. (He cannot open this file inside the harness, so the questions go to him in the chat, not here.)
 
 **If decision D8 (`docs/PLAN-P3.md` §2, John 2026-12-06) is applied before T31, the "You fell — back in 2 s" row changes:** there is no wait and no countdown to check; instead check that a body that falls out comes back at once, at the same x, entering from the top still falling, and that play keeps going. **D8's mechanism:** the character's own keys steer it while it falls, so look at whether you can aim it onto a ground — from the top of a level there is about seven character widths of sideways room, and less the shorter the drop. Boxes come back to their place in the level (`docs/PLAN-P3.md` §2 D5). John fills whichever row matches the rule that is sealed at the time.
 
