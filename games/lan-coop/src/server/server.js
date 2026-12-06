@@ -1,6 +1,7 @@
 // `npm start` runs this file. Task T21. Contract: docs/SPEC.md section 12.
 
 import os from 'node:os';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createGameServer } from './game-server.js';
 import { joinUrls } from './join-info.js';
@@ -12,12 +13,23 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
   console.error(`PORT must be a whole number from 0 to 65535, not "${process.env.PORT}".`);
   process.exit(1);
 }
-const levelPath = fileURLToPath(new URL('../../levels/playground.json', import.meta.url));
+// SPEC §17: LEVEL picks which level the host runs; without it, playground.
+const levelName = process.env.LEVEL || 'playground';
+if (!/^[A-Za-z0-9_-]+$/.test(levelName)) {
+  console.error(`Level "${levelName}" is not a level name: use letters, digits, "-" or "_".`);
+  process.exit(1);
+}
+const levelPath = fileURLToPath(new URL(`../../levels/${levelName}.json`, import.meta.url));
+if (!existsSync(levelPath)) {
+  console.error(`There is no level named "${levelName}" in the levels folder.`);
+  process.exit(1);
+}
 
 try {
   const host = await createGameServer({ levelPath, port, autoTick: true });
   const lines = [
     `Listening on port ${host.port}`,
+    `Level: ${levelName}`,
     `On this computer:  http://localhost:${host.port}/`,
   ];
   // Same addresses as lanUrls (SPEC 11), the likely Wi-Fi or cable one first.

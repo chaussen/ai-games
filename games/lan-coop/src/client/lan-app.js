@@ -1,7 +1,8 @@
-// The page each LAN player sees. Task T22. Contract: docs/SPEC.md section 13.
+// The page each LAN player sees. Task T22; hold-to-reset and the level HUD per SPEC §17.
 // Must be importable in Node: never touch window/document at the top level of this file.
 
 import { createKeyboard, LAN_BINDINGS, RESET_KEY } from './keyboard.js';
+import { TICK_HZ, RESET_HOLD_MS } from '../shared/constants.js';
 import { createNetClient } from './net.js';
 import { render } from './render.js';
 
@@ -17,6 +18,20 @@ export function startLan({ window, canvas, hud, WebSocketImpl, url }) {
   let status = 'connecting';
   let stopped = false;
   let frameId = null;
+  // SPEC §17: R is held for RESET_HOLD_MS before it resets; the hold lives between events.
+  let holdStart = null;
+  let holdSent = false;
+
+  /** How long until the character you fell out with comes back (§17). */
+  function fallText() {
+    if (!latest || !latest.out) return null;
+    for (const body of latest.out) {
+      if (body.kind !== 'char' || body.id !== you) continue;
+      const left = Math.max(1, Math.ceil((body.back - latest.tick) / TICK_HZ));
+      return `You fell — back in ${left} s`;
+    }
+    return null;
+  }
 
   function hudText() {
     if (status === 'full') return 'Game is full — close this tab.';
@@ -26,6 +41,10 @@ export function startLan({ window, canvas, hud, WebSocketImpl, url }) {
       const count = latest && latest.players ? latest.players.length : 0;
       let text = `You are ${you} — players ${count}`;
       if (delay !== null) text += ` — delay ${delay} ms`;
+      const fall = fallText();
+      if (fall !== null) text += ` — ${fall}`;
+      if (holdStart !== null && !holdSent) text += ' — Keep holding R';
+      if (latest && latest.finished) text += ' — Level complete';
       return text;
     }
     return 'Connecting…';
@@ -84,8 +103,13 @@ export function startLan({ window, canvas, hud, WebSocketImpl, url }) {
 
   function onKeyDown(event) {
     if (event.code === RESET_KEY) {
-      if (!event.repeat) net.sendReset();
+      // A press only starts a hold; the frame sends once the hold has lasted RESET_HOLD_MS.
+      if (!event.repeat) {
+        holdStart = window.performance.now();
+        holdSent = false;
+      }
       event.preventDefault();
+      updateHud();
       return;
     }
     if (keyboard.keyDown(event.code)) {
@@ -95,24 +119,38 @@ export function startLan({ window, canvas, hud, WebSocketImpl, url }) {
   }
 
   function onKeyUp(event) {
+    if (event.code === RESET_KEY) {
+      holdStart = null;
+      updateHud();
+      return;
+    }
     if (keyboard.keyUp(event.code)) sendCurrent();
   }
 
   function onBlur() {
     keyboard.releaseAll();
     sendCurrent();
+    holdStart = null;
+    updateHud();
   }
 
   function onVisibility() {
     if (window.document.hidden) {
       keyboard.releaseAll();
       sendCurrent();
+      holdStart = null;
+      updateHud();
     }
   }
 
   function frame() {
     if (stopped) return;
+    if (holdStart !== null && !holdSent && window.performance.now() - holdStart >= RESET_HOLD_MS) {
+      holdSent = true;
+      net.sendReset();
+    }
     if (level !== null && latest !== null) render(ctx, level, latest, { you });
+    updateHud();
     frameId = window.requestAnimationFrame(frame);
   }
 

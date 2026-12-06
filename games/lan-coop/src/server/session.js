@@ -1,6 +1,6 @@
-// Players and their characters. No networking in this file. Task T19. Contract: docs/SPEC.md section 10.
+// Players and their characters. No networking in this file. Task T19; P3 amends per SPEC §17.
 
-import { createWorld, step, snapshot, resetWorld, addCharacter, removeCharacter } from '../shared/sim.js';
+import { createWorld, step, snapshot, resetWorld, addCharacter, removeCharacter, allCharIds } from '../shared/sim.js';
 import { createInputLatch } from '../shared/input.js';
 
 export function createSession(level) {
@@ -14,19 +14,26 @@ function ownedIds(session) {
   return ids;
 }
 
+/** Every character id, in play or out (§17: out ones count too). */
+function existingIds(session) {
+  return allCharIds(session.world);
+}
+
 export function join(session, clientId) {
   const existing = session.players.get(clientId);
   if (existing) return existing.charId;
 
   const owned = ownedIds(session);
-  const free = session.world.chars.find((c) => !owned.has(c.id));
-  if (free) {
-    session.players.set(clientId, { charId: free.id, latch: createInputLatch() });
-    return free.id;
+  const ids = existingIds(session);
+  // An out character can be taken as it is: the return rule (§14.4) puts it back in play.
+  for (const id of ids) {
+    if (owned.has(id)) continue;
+    session.players.set(clientId, { charId: id, latch: createInputLatch() });
+    return id;
   }
 
-  if (session.world.chars.length >= session.level.maxCharacters) return null;
-  const used = new Set(session.world.chars.map((c) => c.id));
+  if (ids.length >= session.level.maxCharacters) return null;
+  const used = new Set(ids);
   for (let n = 1; n <= session.level.maxCharacters; n++) {
     const id = `c${n}`;
     if (used.has(id)) continue;
@@ -47,7 +54,7 @@ export function leave(session, clientId) {
   const player = session.players.get(clientId);
   if (!player) return;
   session.players.delete(clientId);
-  if (session.world.chars.length > session.level.minCharacters) removeCharacter(session.world, player.charId);
+  if (existingIds(session).length > session.level.minCharacters) removeCharacter(session.world, player.charId);
 }
 
 export function setInput(session, clientId, input) {

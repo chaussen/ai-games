@@ -158,6 +158,15 @@ Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quie
 
 Start the host with the test level: `LEVEL=testbed npm start` (Windows PowerShell: `$env:LEVEL="testbed"; npm start`). Open the printed address in two windows or on two computers.
 
+**How to test it — two windows on one computer is enough.**
+
+1. Start the host. It prints its own address and the page shows the join address and a QR code in a panel at the top right.
+2. Open the address in the first window, then in a second window (another computer uses the network address the host prints). Each window's HUD line names its own character — "You are c1 — players 2" in one, "You are c2 …" in the other. A fifth window gets "Game is full": the level allows four.
+3. Controls in every window are the same: A / D or ← / → to walk, W / ↑ / Space to jump, and R to reset — **held**, not tapped.
+4. Then take the table rows in order: walk your own character into the pit and read your countdown ("You fell — back in 2 s", then "back in 1 s"); push the box towards the pit and watch it come back to its place in the level; hold R for one second in **one window only** and watch both windows restart at once ("Keep holding R" should be showing while you hold); then tap R once and check nothing happens; take the key, close one window's page, and check the key returns to its place; then put both characters at the door with the key and read "Level complete" in both windows.
+5. **Do not look for a solution to this level.** The PLAYABLE-7 findings still hold here — the lift cannot carry a box, and a jump can skip the co-op route. This is a rules testbed: what is being tested is what the LAN page does with the rules, not whether the level can be finished by design.
+6. The last row is a judgement, not a fact. Say "too slow", "too fast" or "fine", and name the delay you felt. The 2 s return rule sealed now is the one the countdown row checks; decision D8 (fall back in at once) is **not** applied yet, so that row is the one to fill now.
+
 | Check | Result |
 |---|---|
 | Both windows show the same key, door, falls and returns | |
