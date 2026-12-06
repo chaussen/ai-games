@@ -10,7 +10,7 @@
 
 **Spec:** `docs/DESIGN.md` §5.2–§5.4 and §7 (T-Level). The kit adds SPEC §14–§17 and amends §4, §5, §6.1, §8, §9, §12, §13.
 
-**Date:** 2026-12-05 · **State:** decisions D2–D7 accepted as recommended (John, 2026-12-05). **Batch 0 is done** (sealed by the kit session on John's explicit authorization): cards T24–T31 are open. Batch 2 waits on D1 (the T-Toy sheets).
+**Date:** 2026-12-05 · **State:** decisions D2–D7 accepted as recommended (John, 2026-12-05). **Batch 0 is done** (sealed by the kit session on John's explicit authorization): cards T24–T31 are open. **Updated 2026-12-06:** D1 delivered — the T-Toy findings are recorded in `docs/PLAYTEST.md` (findings only), so batch 2 is unblocked; **D8 added by John** after PLAYABLE-7, and it needs a locked-file change and a re-seal (§2, §2b) before any card that touches falls and returns.
 
 ## 1. Where we are
 
@@ -18,20 +18,27 @@
 |---|---|
 | T00–T23 | done, `check` + `stress` PASS, reviewed (`REVIEW-P2.md`) |
 | GATE P1 | PASS |
-| GATE P2 (T-LAN, T-Toy) | **PASS**, reported by John on 2026-12-05. The T-Toy sheets are not in the repo yet |
+| GATE P2 (T-LAN, T-Toy) | **PASS**, reported by John on 2026-12-05; the findings are now in the repo — `docs/PLAYTEST.md`, GATE P2 section, recorded 2026-12-06 on build `08fe447` (findings only, no session facts; one group played, so the sheet's 2-of-3 bar is met by John's call, not by the record) |
 | Left from the P2 review | `tools/check.mjs` WARN patch (#9): **applied in the P3 kit**. Tags (#10): dropped by John; reviewers diff against the last seal commit instead (`docs/REVIEW.md`) |
 
 ## 2. Decisions for John (each has a recommendation, in force unless you change it)
 
 | # | Question | Recommendation | Why it matters |
 |---|---|---|---|
-| D1 | The T-Toy sheets (tricks, games, what players did **for** and **to** each other, what they tried that the physics did not allow) | Paste them or a summary into a new session for the level design | `DESIGN.md` §5.3: the layout is drawn **from what T-Toy players did**. Only the level (batch 2) waits on this; batch 1 does not |
+| D1 | The T-Toy sheets (tricks, games, what players did **for** and **to** each other, what they tried that the physics did not allow) | **Delivered 2026-12-06** by John as a findings-only summary, now in `docs/PLAYTEST.md` (GATE P2, part 2). Batch 2 is unblocked; the level brief is §6 L1 | `DESIGN.md` §5.3: the layout is drawn **from what T-Toy players did** |
 | D2 | R resets the level for everyone at once (REVIEW-P2 #15). With a goal, one stray R throws away everyone's progress | Keep R on the local page. On the LAN page, R must be **held 1 s** (a bar fills in the HUD); release earlier cancels. Change nothing if T-Toy showed R was rarely pressed by accident | Design §5.4 asks for a team reset button; it does not say how hard it is to press |
 | D3 | Can the key be passed from one character to another? | **No** in P3: the carrier keeps it until they fall, leave, or the level resets. Revisit after T-Level if groups try to pass it | Passing needs a rule (touch? a key?) that the design does not give. Keeping it out keeps G3 simple |
 | D4 | What happens when the level is finished? | The world keeps running; the screen shows **"Level complete! Hold R to play again"**. No score, timer, menu or next level | Design non-goals: no scores, menus. Only one level exists |
 | D5 | How a lost box comes back | Same delay as a character (2 s), then to its level place; if that place is occupied, it waits until clear | Design §5.4 gives the rule but no delay |
 | D6 | Pits: how a body leaves the level | A level can say `"bottom": "open"`. Then a body touching the bottom edge at the end of a tick has fallen. Levels without it (the playground, every P1/P2 test) keep a solid bottom edge | Keeps all P1/P2 physics and tests valid; a fall needs no new movement rule |
 | D7 | Split P3 into two kit drops | **Yes.** P3a = rules (key, door, falls, returns, drawing, network) on a small ready-made `testbed.json`. P3b = the real first level, drawn after D1 | Lets the coding pool start now; the layout is a design job, not a coding job |
+| D8 | After a fall, is the 2 s wait right? (John, after PLAYABLE-7, 2026-12-06) | **No wait.** John's words: "fall and reborn shouldn't need to wait for 2 seconds. it can just fall from the same spot. ie bottom to top and gameplay continues. this fits casual style better." So: re-enter at the top of the level at the **same x** where it fell out, on the next tick, still falling. Boxes the same. No countdown in the HUD | Supersedes the delay half of D5. Needs John's own change and a re-seal: `constants.js` `FALL_RETURN_TICKS` / `BOX_RETURN_TICKS` are locked (R1), SPEC §14 changes the return rule, and the locked tests that pin the old one must be amended — `t26_falls` (`back = tick + FALL_RETURN_TICKS`), `t27_returns` ("comes back at its own spawn exactly FALL_RETURN_TICKS later"), `t31_lan_level` (the HUD "you fell… back in 2 s" rows), `t30_render_level` (it waits up to 240 frames for a fall), `t31_soak_level` (it counts falls). **Do it before the T31 card is taken**, so those tests are written once. **Question for John:** the same x over the same open pit has nothing to land on, so the body falls out again — does it loop until it drifts onto a solid, or enter above the last ground it stood on instead? Casual style must not trap a player in endless falling |
+
+## 2b. Facts from real play (development notes — they change what we build, not what we test)
+
+- **Network delay is almost none within the home Wi-Fi environment** — usual and worst alike (John, second T-LAN sitting, 2026-12-06). The net code needs no extra smoothing for this setting; the reconciliation in P1–P2 is already enough. This is a fact about the home network, not a proof about schools or guest Wi-Fi.
+- **The toy is thin on content.** Players keep playing and reach for shared pushes, standing on each other, a plate and a lift — but they invent no games of their own, and one group settled on restarts as their bit. So the **level** has to carry the interest; the playground does not. John's words: "there is really limited content to play with. i prefer at least a complete level with multiple platforms and a bit challenge to give more value on playtest."
+- **Layout lessons from `testbed`** (see `docs/PLAYTEST.md` PLAYABLE-7 findings 1 and 2). They apply to `level1`: a plate's thickness puts anything parked on it above the level of a platform that stops beside it, so box-and-lift handoffs need the two surfaces level; and jump forgiveness (`JUMP_BUFFER_TICKS`, `COYOTE_TICKS`) plus a 153-unit jump reach means a gap must be measured against that reach, otherwise one player skips the co-op route and G5 is broken.
 
 ## 3. The P3 rules the kit will specify (summary of SPEC §14–§17)
 
@@ -114,13 +121,13 @@ Hardening items to put on the cards (from the P2 lessons, `PLAN.md`):
 | T26, T27 | `npm run stress -- T27`; an extra test where a character falls while carrying a two-high stack and while riding the lift |
 | T28 | extra test: two characters touch the key on the same tick from left and right (mirror) |
 | T30, T31 | a screenshot from a real browser (Playwright is in cloud sessions) attached to the report: key, door, carried key, `Level complete` readable |
-| T31 | four real WebSocket players on `testbed`: a fall and return, a key carrier who disconnects, a finish, a reset; identical states on all four |
+| T31 | four real WebSocket players on `testbed`: a fall and return, a key carrier who disconnects, a finish, a reset; identical states on all four. John's `testbed` findings of 2026-12-06 (box cannot ride the lift; a lone player reaches the ledge by a forgiving jump) are **level-layout** notes for batch 2, not code fixes: a card must not add a rule that patches a layout (Extra Rules Optional, R8) |
 
 ## 6. Batch 2: the first level (P3b), after D1
 
 | Step | Who | Action |
 |---|---|---|
-| L1 | design session (Game Design project) + John | Draw `level1` from the T-Toy sheets. It must pass the G5 check (the second character cannot just walk to the door at the end; count boxes), have at least **two** different ways through, and give the last character a way to the door. One screen, 2–4 characters |
+| L1 | design session (Game Design project) + John | Draw `level1` from the T-Toy sheets. It must pass the G5 check (the second character cannot just walk to the door at the end; count boxes), have at least **two** different ways through, and give the last character a way to the door. One screen, 2–4 characters. **John's brief (2026-12-06):** several platforms and a bit of challenge, worth a first clear try of about 5 minutes; designed for 2–4 but it must work with 2; keep the box, the balcony and the lift; do **not** make "push a box onto the lift plate" a way through; every gap must stay above the reach of a forgiving lone jump (`docs/PLAYTEST.md` PLAYABLE-7, findings 1 and 2) |
 | L2 | kit session | `levels/level1.json` (ready-made) and a locked `t32_level1.test.js`: parses; **two** recorded 2-character input scripts that use different methods both finish; a 3- and a 4-character script finish; random play for 10 000 ticks stays sane. Card T32: make `level1` the default for `npm start` and the local page; soak on `level1`; screenshot. Seal |
 | L3 | pool | T32 (tier S) |
 | L4 | John | **GATE P3 = T-Level** (`DESIGN.md` §7): 3 groups, at least 2 finish within 15 min without method hints, help each other, choose to keep playing. Record each group's method. T-Replay another day |
@@ -152,9 +159,9 @@ Each line becomes a locked test in the card named.
 
 ## 9. Gates
 
-| Gate | After | Rule |
-|---|---|---|
-| P2 | T23 | **PASS** (2026-12-05) |
-| PLAYABLE-7 | T30 | no T31 before John fills the cell |
-| PLAYABLE-8 | T31 | no T32 before John fills the cell |
-| P3 | T32 | T-Level GO. **No helper (P4) work before this** |
+| Gate | After | Rule | State |
+|---|---|---|---|
+| P2 | T23 | **PASS** (2026-12-05) | open — findings recorded 2026-12-06, build `08fe447` |
+| PLAYABLE-7 | T30 | no T31 before John fills the cell | **filled 2026-12-06** in `docs/PLAYTEST.md` (rules seen working, two `testbed` layout findings). T31 is open. If D8 (no fall wait) is wanted, John changes the constants, SPEC §14 and the locked fall tests and re-seals **before** T31 is taken |
+| PLAYABLE-8 | T31 | no T32 before John fills the cell | not filled — PLAYABLE-8 is after T31, not now |
+| P3 | T32 | T-Level GO. **No helper (P4) work before this** | not started |

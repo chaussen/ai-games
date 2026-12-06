@@ -80,13 +80,15 @@ Play 10 minutes. Answer each; these are your calls.
 
 Four computers, 10 minutes of free play.
 
+**Recorded 2026-12-06 (second sitting, build `08fe447`). Findings and observations only — session facts (head-count, ages, network type, browsers) are left out by John's choice; the one network fact that matters is kept in the delay row.**
+
 | Record | Result |
 |---|---|
-| Date, network (Wi-Fi or cable), computers, browsers | |
-| Delay shown (usual / worst) | |
-| Did pushes and stacks look right on all screens? | |
-| Did anyone complain of lag without being asked? Quote it | |
-| Stutter, jumps in position, disconnects | |
+| Date, network (Wi-Fi or cable), computers, browsers | not recorded (findings only) |
+| Delay shown (usual / worst) | **almost none** — usual and worst alike, on the home Wi-Fi network |
+| Did pushes and stacks look right on all screens? | yes — nobody saw a push or a stack look different on another screen |
+| Did anyone complain of lag without being asked? Quote it | no complaint of lag |
+| Stutter, jumps in position, disconnects | none seen |
 
 | GO | NO-GO |
 |---|---|
@@ -96,21 +98,34 @@ Four computers, 10 minutes of free play.
 
 Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quietly for at least 5 minutes. Use one sheet per group.
 
+**Recorded 2026-12-06 (second sitting, build `08fe447`): findings and observations only — no head-count, no ages, no network or browser facts. Only one group played in this sitting; groups 2 and 3 were not run.**
+
 | Observe | Group 1 | Group 2 | Group 3 |
 |---|---|---|---|
-| Minutes played by their own choice | | | |
-| Tricks they invented | | | |
-| Games or challenges they made up | | | |
-| When did someone first ask "what do we do?" | | | |
-| Moments of laughing or shouting at each other | | | |
-| What they did **for** or **to** each other (this will shape the helper later) | | | |
-| What they tried that the physics did not allow | | | |
+| Minutes played by their own choice | 5, and nobody needed prompting to keep going | not run | not run |
+| Tricks they invented | standing on top of each other; treating R as play — restarting, then restarting again, as a bit of their own | | |
+| Games or challenges they made up | none | | |
+| When did someone first ask "what do we do?" | never asked | | |
+| Moments of laughing or shouting at each other | the restart bit; talk about getting the heavy box onto the lift plate | | |
+| What they did **for** or **to** each other (this will shape the helper later) | **for**: pushing a box together (one shared push) — the only help anyone gave. **to**: jumping on top of each other | | |
+| What they tried that the physics did not allow | nothing they could not do | | |
+| Where the time went | getting the heavy box onto the lift plate | | |
+
+**Groups that played 5 minutes by choice and invented something: 1 of 3 recorded** (groups 2 and 3 were not run).
 
 | GO | NO-GO |
 |---|---|
 | At least 2 of 3 groups play 5 minutes by choice **and** invent tricks or games | They soon ask what to do or lose interest |
 
-**A verdict applies only to the version tested.** Write down the git commit (`git log -1 --oneline`). After GO on both, return for the level (P3) handoff and bring these sheets.
+**Verdicts (2026-12-06, build `08fe447`): T-LAN GO · T-Toy GO.** The GO is John's call, not the sheet rule's outcome — the strict 2-of-3 bar is **not** met by the record (one group played). The findings that shape the helper (P4) and the first level (P3b):
+
+- Players already cooperate by themselves: shared pushes, standing on each other, a plate and a lift. The rules they reached for are the ones the level should keep.
+- Nobody asked "what do we do?", yet the group also made no game of its own and went quiet after the restart bit. The toy is worth playing but thin on content: the level must carry the interest, not the playground.
+- One observation from John on that thinness: "there is really limited content to play with. i prefer at least a complete level with multiple platforms and a bit challenge to give more value on playtest".
+- Design calls John made from the same sitting, for the first level only: design it for 2–4 players and make sure it still works with 2; a first clear try of about 5 minutes; keep the box, the balcony and the lift; do **not** let boxes get onto the lift plate as a way to win; no changes to physics now.
+- Nothing in the toy needs to be blocked: no attempt they made was refused by the physics.
+
+**A verdict applies only to the version tested.** `git log -1 --oneline` at this sitting: `08fe447 lan-coop: join QR code and address on npm start and the host page`. After GO on both, return for the level (P3) handoff and bring these sheets.
 
 ## PLAYABLE-7 (after T30): the level rules on one computer
 
@@ -120,14 +135,22 @@ Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quie
 
 | Check | Result |
 |---|---|
-| The key (yellow, up high) and the door (purple, on the ledge) are easy to spot | |
-| Walk into the pit: the character disappears at the bottom and comes back at its start about 2 s later | |
-| Push a box into the pit: it comes back to its place about 2 s later; if someone stands there, it waits | |
-| Stand on the other character (or a box) to reach the key: it now floats above the carrier | |
-| The carrier falls: the key is back up at its place | |
-| One stands on the small plate on the ledge: the lift raises the other one | |
-| Both at the door, one with the key: "Level complete" | |
-| R puts everything back | |
+| The key (yellow, up high) and the door (purple, on the ledge) are easy to spot | yes — both were used, but see finding 2 below for how |
+| Walk into the pit: the character disappears at the bottom and comes back at its start about 2 s later | works as written — and the 2 s wait reads as a pause, not as play (John's call, finding 3 below) |
+| Push a box into the pit: it comes back to its place about 2 s later; if someone stands there, it waits | not reported in this sitting |
+| Stand on the other character (or a box) to reach the key: it now floats above the carrier | yes — this is one way the key was taken |
+| The carrier falls: the key is back up at its place | not reported in this sitting |
+| One stands on the small plate on the ledge: the lift raises the other one | yes for a person; a **box** cannot be put on the lift (finding 1 below) |
+| Both at the door, one with the key: "Level complete" | the door was reached with the key; the "Level complete" line itself was not reported separately |
+| R puts everything back | not reported separately |
+
+**What the play showed (2026-12-06, build `08fe447`). `testbed` is a rules rig, and these are its layout findings, not rule bugs:**
+
+1. **The lift cannot carry a box, in either position.** John: "the lift just can't load box because the plate is a bit higher." In `levels/testbed.json`: the plate is 10 units thick and sits **on top of** the ledge (`plate1` y 1440–1450 on ledge top 1450), so a box parked on it rests 10 units above the raised platform (`lift1` `to` y 1450) and snags on that step when pushed across. At the low end the platform top is 40 units **above** the floor it serves (`from` y 1660, `floorR` top 1700), so a box on the floor can never be pushed onto it either — pushing moves things sideways only.
+2. **One player can reach the key and the door without the lift or a box.** John: "player can get key and travel to the door by another way: use the jumping tolerance to jump from very edge of the previous platform to the door without help of lift or box." The ledge top is 250 units above the floor (1450 vs 1700) and a jump clears 153 (`JUMP_SPEED`); from the very edge of a low platform, a box or a friend's head (surface 1600) the feet reach 1447, which clears the ledge by **3 units**, and the forgiveness rules (`JUMP_BUFFER_TICKS` 6, `COYOTE_TICKS` 6) make that tight take-off stick. So the co-op route is not the only route.
+3. **The fall wait is too long for this game.** John: "fall and reborn shouldn't need to wait for 2 seconds. it can just fall from the same spot. ie bottom to top and gameplay continues. this fits casual style better." Recorded as decision **D8** in `docs/PLAN-P3.md` §2 — see the consequences there (it needs John's own edit of `constants.js` and the locked fall tests, then a re-seal).
+
+**Verdict: the rules work; the testbed layout does not hold as a puzzle.** The cell is recorded, so the gate for T31 is open. Rows not reported in this sitting — box-in-pit return, key returned when the carrier falls, R reset — should be checked when T31 is hardened.
 
 ## PLAYABLE-8 (after T31): the level over LAN
 
@@ -142,4 +165,6 @@ Start the host with the test level: `LEVEL=testbed npm start` (Windows PowerShel
 | Both at the door with the key: "Level complete" on both screens | |
 | Is hold-to-reset better than the old instant R? Too slow, too fast, or fine? | |
 
-**Next after PLAYABLE-8:** the first real level (P3b, `docs/PLAN-P3.md` §6). Bring your T-Toy sheets to the design session.
+**If decision D8 (`docs/PLAN-P3.md` §2, John 2026-12-06) is applied before T31, the "You fell — back in 2 s" row changes:** there is no wait and no countdown to check; instead check that a body that falls out comes back at once, at the same place, entering from the top, and that play keeps going. John fills whichever row matches the rule that is sealed at the time.
+
+**Next after PLAYABLE-8:** the first real level (P3b, `docs/PLAN-P3.md` §6 L1). The T-Toy findings are already in this file (GATE P2, part 2), recorded 2026-12-06 on build `08fe447`; bring that section to the design session.
