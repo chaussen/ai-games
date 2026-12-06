@@ -143,7 +143,7 @@ Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quie
 | Stand on the other character (or a box) to reach the key: it now floats above the carrier | yes — this is one way the key was taken |
 | The carrier falls: the key is back up at its place | not reported in this sitting |
 | One stands on the small plate on the ledge: the lift raises the other one | yes for a person; a **box** cannot be put on the lift (finding 1 below) |
-| Both at the door, one with the key: "Level complete" | the door was reached with the key; the "Level complete" line itself was not reported separately |
+| Both at the door, one with the key: "Level complete" | **yes** — the words appeared, and only after **both** characters stood at the door with the key held; with one alone at the door nothing finished. Reported by John on 2026-12-06 after the sitting (from memory of that sitting, not a new run) |
 | R puts everything back | not reported separately |
 
 **What the play showed (2026-12-06, build `08fe447`). `testbed` is a rules rig, and these are its layout findings, not rule bugs:**
