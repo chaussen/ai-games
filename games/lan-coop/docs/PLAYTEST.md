@@ -139,12 +139,12 @@ Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quie
 |---|---|
 | The key (yellow, up high) and the door (purple, on the ledge) are easy to spot | yes — both were used, but see finding 2 below for how |
 | Walk into the pit: the character disappears at the bottom and comes back at its start about 2 s later | works as written — and the 2 s wait reads as a pause, not as play (John's call, finding 3 below) |
-| Push a box into the pit: it comes back to its place about 2 s later; if someone stands there, it waits | not reported in this sitting |
+| Push a box into the pit: it comes back to its place about 2 s later; if someone stands there, it waits | yes — reported by John on 2026-12-06 (afterwards, in the questions about this build): the box came back to its place after a fall |
 | Stand on the other character (or a box) to reach the key: it now floats above the carrier | yes — this is one way the key was taken |
-| The carrier falls: the key is back up at its place | not reported in this sitting |
+| The carrier falls: the key is back up at its place | yes — reported by John the same day: the key went back when the player carrying it fell |
 | One stands on the small plate on the ledge: the lift raises the other one | yes for a person; a **box** cannot be put on the lift (finding 1 below) |
 | Both at the door, one with the key: "Level complete" | **yes** — the words appeared, and only after **both** characters stood at the door with the key held; with one alone at the door nothing finished. Reported by John on 2026-12-06 after the sitting (from memory of that sitting, not a new run) |
-| R puts everything back | not reported separately |
+| R puts everything back | yes — reported by John the same day: R reset everyone (that build had instant R) |
 
 **What the play showed (2026-12-06, build `08fe447`). `testbed` is a rules rig, and these are its layout findings, not rule bugs:**
 
@@ -152,7 +152,7 @@ Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quie
 2. **One player can reach the key and the door without the lift or a box.** John: "player can get key and travel to the door by another way: use the jumping tolerance to jump from very edge of the previous platform to the door without help of lift or box." The ledge top is 250 units above the floor (1450 vs 1700) and a jump clears 153 (`JUMP_SPEED`); from the very edge of a low platform, a box or a friend's head (surface 1600) the feet reach 1447, which clears the ledge by **3 units**, and the forgiveness rules (`JUMP_BUFFER_TICKS` 6, `COYOTE_TICKS` 6) make that tight take-off stick. So the co-op route is not the only route.
 3. **The fall wait is too long for this game.** John: "fall and reborn shouldn't need to wait for 2 seconds. it can just fall from the same spot. ie bottom to top and gameplay continues. this fits casual style better." Recorded as decision **D8** in `docs/PLAN-P3.md` §2 — see the consequences there (it needs John's own edit of `constants.js` and the locked fall tests, then a re-seal).
 
-**Verdict: the rules work; the testbed layout does not hold as a puzzle.** The cell is recorded, so the gate for T31 is open. Rows not reported in this sitting — box-in-pit return, key returned when the carrier falls, R reset — should be checked when T31 is hardened.
+**Verdict: the rules work; the testbed layout does not hold as a puzzle.** The cell is recorded, so the gate for T31 is open. The three rows that were blank in that sitting — box-in-pit return, key returned when the carrier falls, R reset — were answered by John on 2026-12-06 afterwards, in the questions asked in the chat (he cannot open this file inside the harness): yes to all three, the R row being the instant R of that build.
 
 ## PLAYABLE-8 (after T31): the level over LAN
 
@@ -169,14 +169,14 @@ Start the host with the test level: `LEVEL=testbed npm start` (Windows PowerShel
 
 | Check | Result |
 |---|---|
-| Both windows show the same key, door, falls and returns | John played with two players and said "all good"; the falls are his own words below. The key and the returns were not reported one by one |
+| Both windows show the same key, door, falls and returns | yes — John played with two players and said "all good"; the key-return row below is his own answer, so the shared state was seen on both sides |
 | Your HUD says "You fell — back in 2 s" when **you** fall, and counts down | yes — John: "i can see 2 seconds after fall", so the countdown was in his own window at the moment he fell |
-| A short tap of R does nothing; holding R for 1 s resets for everyone ("Keep holding R to reset" shows meanwhile) | yes for the tap — John: "short R does not reset any more". The 1 s hold side is not reported on its own |
-| The key carrier closes their window: the key goes back to its place | |
-| Both at the door with the key: "Level complete" on both screens | |
-| Is hold-to-reset better than the old instant R? Too slow, too fast, or fine? | |
+| A short tap of R does nothing; holding R for 1 s resets for everyone ("Keep holding R to reset" shows meanwhile) | yes on both sides — John: "short R does not reset any more", and on 2026-12-06 he answered that holding R did reset everyone |
+| The key carrier closes their window: the key goes back to its place | yes — John, 2026-12-06: he saw the key back in its place when one player closed their window |
+| Both at the door with the key: "Level complete" on both screens | yes — John, 2026-12-06: both windows showed it |
+| Is hold-to-reset better than the old instant R? Too slow, too fast, or fine? | **fine** — John, 2026-12-06: the hold reset everyone and 1 s felt right |
 
-**Open rows after John's 2026-12-06 words:** the key-return row, the "Level complete" row and the hold-to-reset judgement were not said on their own; they were asked in the questionnaire for John to answer, and the rows get filled from his words there. (He cannot open this file inside the harness, so the questions go to him in the chat, not here.)
+**PLAYABLE-8 is filled** (all six rows, from John's own words of 2026-12-06; the last three came from the questions asked in the chat, because he cannot open this file inside the harness). The gate for the next batch (`docs/PLAN-P3.md` §9, PLAYABLE-8 → no T32 before this cell) is therefore open.
 
 **If decision D8 (`docs/PLAN-P3.md` §2, John 2026-12-06) is applied before T31, the "You fell — back in 2 s" row changes:** there is no wait and no countdown to check; instead check that a body that falls out comes back at once, at the same x, entering from the top still falling, and that play keeps going. **D8's mechanism:** the character's own keys steer it while it falls, so look at whether you can aim it onto a ground — from the top of a level there is about seven character widths of sideways room, and less the shorter the drop. Boxes come back to their place in the level (`docs/PLAN-P3.md` §2 D5). John fills whichever row matches the rule that is sealed at the time.
 
