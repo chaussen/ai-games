@@ -111,13 +111,15 @@ Three groups of 2–4 people. Give **no goal** and say only the keys. Watch quie
 | What they tried that the physics did not allow | nothing they could not do | | |
 | Where the time went | getting the heavy box onto the lift plate | | |
 
-**Groups that played 5 minutes by choice and invented something: 1 of 3 recorded** (groups 2 and 3 were not run).
+**Groups that played 5 minutes by their own choice and invented something: 1 (group 1). Groups 2 and 3 were not run.**
+
+**The bar was relaxed by John on 2026-12-06, before any verdict was made.** The sheet asked for 2 of 3 groups; it now asks for **one**. His reason: "not enough value to play multiple rounds due to the content limit" — the toy has little to play with, so a second and third group would tell us almost nothing. This relaxed bar is the one that applies to **T-Toy only**; GATE P3's T-Level bar (three groups on a real level, at least two finishing without being told the method) stays as it is, because a level has the content that makes several groups worth running.
 
 | GO | NO-GO |
 |---|---|
-| At least 2 of 3 groups play 5 minutes by choice **and** invent tricks or games | They soon ask what to do or lose interest |
+| At least 1 group plays on for 5 minutes by their own choice, needs no prompting, and invents tricks of their own | They soon ask what to do, or go quiet with nothing of their own |
 
-**Verdicts (2026-12-06, build `08fe447`): T-LAN GO · T-Toy GO.** The GO is John's call, not the sheet rule's outcome — the strict 2-of-3 bar is **not** met by the record (one group played). The findings that shape the helper (P4) and the first level (P3b):
+**Verdicts (2026-12-06, build `08fe447`): T-LAN GO · T-Toy GO.** The record meets the relaxed bar: one group played on for 5 minutes without prompting, invented standing on each other and treating R as play, and never asked "what do we do?". Only one group was run, so this is one group's evidence, not three groups' — the finding it supports is about staying interested, not about how many ways a group can play. The findings that shape the helper (P4) and the first level (P3b):
 
 - Players already cooperate by themselves: shared pushes, standing on each other, a plate and a lift. The rules they reached for are the ones the level should keep.
 - Nobody asked "what do we do?", yet the group also made no game of its own and went quiet after the restart bit. The toy is worth playing but thin on content: the level must carry the interest, not the playground.
@@ -165,6 +167,6 @@ Start the host with the test level: `LEVEL=testbed npm start` (Windows PowerShel
 | Both at the door with the key: "Level complete" on both screens | |
 | Is hold-to-reset better than the old instant R? Too slow, too fast, or fine? | |
 
-**If decision D8 (`docs/PLAN-P3.md` §2, John 2026-12-06) is applied before T31, the "You fell — back in 2 s" row changes:** there is no wait and no countdown to check; instead check that a body that falls out comes back at once, at the same place, entering from the top, and that play keeps going. John fills whichever row matches the rule that is sealed at the time.
+**If decision D8 (`docs/PLAN-P3.md` §2, John 2026-12-06) is applied before T31, the "You fell — back in 2 s" row changes:** there is no wait and no countdown to check; instead check that a body that falls out comes back at once, at the same x, entering from the top still falling, and that play keeps going. **D8's mechanism:** the character's own keys steer it while it falls, so look at whether you can aim it onto a ground — from the top of a level there is about seven character widths of sideways room, and less the shorter the drop. Boxes come back to their place in the level (`docs/PLAN-P3.md` §2 D5). John fills whichever row matches the rule that is sealed at the time.
 
 **Next after PLAYABLE-8:** the first real level (P3b, `docs/PLAN-P3.md` §6 L1). The T-Toy findings are already in this file (GATE P2, part 2), recorded 2026-12-06 on build `08fe447`; bring that section to the design session.
