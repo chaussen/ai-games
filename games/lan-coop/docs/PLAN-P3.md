@@ -37,6 +37,15 @@
 
 | D9 | The T-Toy sheet's GO bar — 2 of 3 groups playing 5 minutes and inventing something (after the T-Toy sitting, 2026-12-06) | **Relax it to one group.** John's words: "not enough value to play multiple rounds due to the content limit." One group that plays on for 5 minutes by their own choice, needs no prompting, and invents something of their own is enough to pass. GATE P3's T-Level bar (three groups, at least two finishing without being told the method) is **not** relaxed | The toy is thin on content (§2b), so a second and third group would tell us almost nothing and cost three times the sitting. What the record now supports is "the toy keeps people playing", not "how many ways a group can play" — T-Level has to ask that again, on a level that does have content |
 
+**How D8 is applied (asked of John on 2026-12-06 after PLAYABLE-8; his words: "you can seal it").** The order matters, because a half-done change turns the tests that pin the old rule red (R9/R10 would read that as a broken build, not as work in progress):
+
+1. `src/shared/constants.js` — `FALL_RETURN_TICKS` and `BOX_RETURN_TICKS` to 0. Locked (R1), so this is John's edit; nothing an agent runs can substitute for it.
+2. `docs/SPEC.md` §14 (and the HUD rows in §13 / §14.3) — the new return rule in the spec's own words: a body that falls out re-enters at the **top of the level at the same x**, on the next tick, **still falling**, and is steered by its own keys in the air; a box returns to its place; there is **no countdown**.
+3. The locked tests that pin the old rule are amended with it — `t26_falls`, `t27_returns`, `t31_lan_level` (its HUD rows), `t30_render_level`, `t31_soak_level` — and `test/MANIFEST.sha256` is rewritten by the seal, never by hand.
+4. `npm run seal` — John's alone (R2).
+
+**What comes after the new seal** is ordinary card work, in a fresh session, and an agent can do it: `src/shared/sim.js` and `src/shared/world.js` are *not* locked, so the "same x, from the top, still falling" placement is their edit, and the page's countdown string in `src/client/lan-app.js` (`fallText()` reading `body.back`) loses its countdown half. They cannot be taken **before** the seal: today's locked tests pin a body coming back at its own spawn a fixed number of ticks later, so changing that first would leave a red build with no way to re-seal it.
+
 ## 2b. Facts from real play (development notes — they change what we build, not what we test)
 
 - **Network delay is almost none within the home Wi-Fi environment** — usual and worst alike (John, second T-LAN sitting, 2026-12-06). The net code needs no extra smoothing for this setting; the reconciliation in P1–P2 is already enough. This is a fact about the home network, not a proof about schools or guest Wi-Fi.
