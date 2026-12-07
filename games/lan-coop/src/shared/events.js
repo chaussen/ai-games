@@ -3,7 +3,7 @@
 
 import { FALL_RETURN_TICKS, BOX_RETURN_TICKS, CHAR_W, CHAR_H } from './constants.js';
 import { overlaps } from './geom.js';
-import { sortChars, freshChar, freshBox, placeTaken, placeAtSpawn } from './world.js';
+import { sortChars, freshChar, freshBox, placeTaken, placeAtTop } from './world.js';
 
 /** Does this body touch the bottom edge of the world? */
 function atBottom(world, body) {
@@ -14,7 +14,7 @@ function atBottom(world, body) {
 function takeFrom(world, list, kind, wait) {
   const kept = [];
   for (const body of list) {
-    if (atBottom(world, body)) world.out.push({ id: body.id, kind, back: world.tick + wait });
+    if (atBottom(world, body)) world.out.push({ id: body.id, kind, back: world.tick + wait, x: body.x });
     else kept.push(body);
   }
   return kept;
@@ -32,11 +32,11 @@ export function takeFallen(world) {
   return world.out.length > before;
 }
 
-/** SPEC 14.4 char: a fresh character at the addCharacter place, or false when there is no room. */
-function returnChar(world, id) {
-  const spot = placeAtSpawn(world, id, CHAR_W, CHAR_H);
+/** SPEC 14.4 char: back at the top of the column it fell down, still falling, or false while that place is taken. */
+function returnChar(world, entry) {
+  const spot = placeAtTop(world, entry.x, CHAR_W, CHAR_H);
   if (!spot) return false;
-  world.chars.push(freshChar(id, spot.x, spot.y));
+  world.chars.push(freshChar(entry.id, spot.x, spot.y));
   sortChars(world.chars);
   return true;
 }
@@ -58,7 +58,7 @@ export function bringBack(world) {
   const waiting = [];
   for (const entry of world.out) {
     const due = entry.back <= world.tick;
-    const back = due && (entry.kind === 'char' ? returnChar(world, entry.id) : returnBox(world, entry.id));
+    const back = due && (entry.kind === 'char' ? returnChar(world, entry) : returnBox(world, entry.id));
     if (!back) waiting.push(entry);
   }
   world.out = waiting;

@@ -2,7 +2,7 @@
 // Must be importable in Node: never touch window/document at the top level of this file.
 
 import { createKeyboard, LAN_BINDINGS, RESET_KEY } from './keyboard.js';
-import { TICK_HZ, RESET_HOLD_MS } from '../shared/constants.js';
+import { RESET_HOLD_MS } from '../shared/constants.js';
 import { createNetClient } from './net.js';
 import { render } from './render.js';
 
@@ -22,17 +22,6 @@ export function startLan({ window, canvas, hud, WebSocketImpl, url }) {
   let holdStart = null;
   let holdSent = false;
 
-  /** How long until the character you fell out with comes back (§17). */
-  function fallText() {
-    if (!latest || !latest.out) return null;
-    for (const body of latest.out) {
-      if (body.kind !== 'char' || body.id !== you) continue;
-      const left = Math.max(1, Math.ceil((body.back - latest.tick) / TICK_HZ));
-      return `You fell — back in ${left} s`;
-    }
-    return null;
-  }
-
   function hudText() {
     if (status === 'full') return 'Game is full — close this tab.';
     if (status === 'version') return 'Version mismatch — reload the page.';
@@ -41,8 +30,6 @@ export function startLan({ window, canvas, hud, WebSocketImpl, url }) {
       const count = latest && latest.players ? latest.players.length : 0;
       let text = `You are ${you} — players ${count}`;
       if (delay !== null) text += ` — delay ${delay} ms`;
-      const fall = fallText();
-      if (fall !== null) text += ` — ${fall}`;
       if (holdStart !== null && !holdSent) text += ' — Keep holding R';
       if (latest && latest.finished) text += ' — Level complete';
       return text;

@@ -19,71 +19,57 @@ function untilOut(world, id, inputs, limit = 200) {
   assert.fail(`${id} never fell`);
 }
 
-test('a fallen character comes back at its own spawn exactly FALL_RETURN_TICKS later', () => {
+test('a fallen character comes back at the top of its own column on the very next tick', () => {
   const world = createWorld(parseLevel(pitLevel({ chars: [[1300, GROUND], [100, GROUND]] })));
-  const fell = untilOut(world, 'c1', { c1: R });
-  run(world, fell + FALL_RETURN_TICKS - 1 - world.tick, {});
-  assert.equal(has(world.chars, 'c1'), false, 'still out one tick early');
+  untilOut(world, 'c1', { c1: R });
+  const column = world.out[0].x;
+  assert.equal(has(world.chars, 'c1'), false, 'out on the tick it fell');
   run(world, 1, {});
   const c1 = find(world.chars, 'c1');
-  assert.ok(c1, 'back on time');
-  assert.deepEqual([c1.x, c1.y, c1.vy], [1300, GROUND, 0]);
+  assert.ok(c1, 'back on the next tick');
+  assert.equal(c1.x, column, 'the same column it fell down');
+  assert.ok(c1.y < 20, 'at the top of the world, still falling');
+  assert.ok(c1.vy > 0, 'still falling');
   assert.deepEqual(world.out, []);
   assert.deepEqual(world.chars.map((c) => c.id), ['c1', 'c2'], 'chars stay sorted');
 });
 
 test('a lost box comes back to its starting place after BOX_RETURN_TICKS', () => {
   const world = createWorld(parseLevel(pitLevel({ chars: [[1100, GROUND], [100, GROUND]], boxes: [box('b0', 2000, 1600), box('b', 1250, 1600)] })));
-  const fell = untilOut(world, 'b', (t) => (world.chars[0].x < 1350 ? { c1: R } : {}));
-  run(world, fell + BOX_RETURN_TICKS - world.tick, {});
+  untilOut(world, 'b', (t) => (world.chars[0].x < 1350 ? { c1: R } : {}));
+  run(world, BOX_RETURN_TICKS + 1, {});
   const b = find(world.boxes, 'b');
   assert.ok(b, 'back on time');
   assert.deepEqual([b.x, b.y, b.vy], [1250, 1600, 0]);
   assert.deepEqual(world.boxes.map((x) => x.id), ['b0', 'b'], 'boxes stay in level order');
 });
 
-test('a taken spawn: the character appears on top of whoever stands there', () => {
-  const world = createWorld(parseLevel(pitLevel({ chars: [[1300, GROUND], [1000, GROUND]] })));
-  const fell = untilOut(world, 'c1', { c1: R });
-  run(world, 30, (t) => (find(world.chars, 'c2').x < 1300 ? { c2: R } : {}));
-  assert.equal(find(world.chars, 'c2').x, 1300, 'c2 stands on c1\'s spawn');
-  run(world, fell + FALL_RETURN_TICKS - world.tick, {});
-  const c1 = find(world.chars, 'c1');
-  assert.deepEqual([c1.x, c1.y], [1300, GROUND - 100]);
-});
-
-test('no free place at any spawn: the character waits, and comes back once there is room', () => {
-  const data = makeLevel({
-    floor: false, bottom: 'open', chars: [[1300, GROUND], [1100, GROUND]],
-    solids: [...pitFloor(1400, 1700), rect('block', 1000, 0, 400, 1500)],
-    boxes: [box('b1', 2000, 1600), box('b2', 2200, 1600), box('b3', 2400, 1600)],
-  });
-  data.maxCharacters = 2;
-  data.spawns = data.spawns.slice(0, 2);
-  const world = createWorld(parseLevel(data));
-  const fell = untilOut(world, 'c1', { c1: R });
-  // Setup only: fill the four places below the block (two per spawn column).
-  Object.assign(find(world.chars, 'c2'), { x: 1300, y: 1600 });
-  Object.assign(world.boxes[0], { x: 1300, y: 1500 });
-  Object.assign(world.boxes[1], { x: 1100, y: 1600 });
-  Object.assign(world.boxes[2], { x: 1100, y: 1500 });
-  run(world, fell + FALL_RETURN_TICKS + 10 - world.tick, {});
-  assert.equal(has(world.chars, 'c1'), false, 'no room: still out after its time');
-  assert.equal(world.out[0].id, 'c1');
-  Object.assign(world.boxes[2], { x: 2400, y: 1600 });
+test('the top of the column is taken: the character waits there until it is clear', () => {
+  const world = createWorld(parseLevel(pitLevel({ chars: [[1300, GROUND], [100, GROUND]], boxes: [box('b', 2400, 1600)] })));
+  untilOut(world, 'c1', { c1: R });
+  const column = world.out[0].x;
+  // Setup only: park the box on the top of c1's column.
+  Object.assign(find(world.boxes, 'b'), { x: column, y: 0 });
+  run(world, 5, {});
+  assert.equal(has(world.chars, 'c1'), false, 'the box is in the way, so it waits');
+  assert.equal(world.out[0].x, column, 'it waits in its own column');
+  Object.assign(find(world.boxes, 'b'), { x: 2400, y: 1600 });
   run(world, 1, {});
-  assert.deepEqual([find(world.chars, 'c1').x, find(world.chars, 'c1').y], [1100, 1500], 'the first free place, own spawn first');
+  const c1 = find(world.chars, 'c1');
+  assert.ok(c1, 'back as soon as the top is clear');
+  assert.equal(c1.x, column);
+  assert.ok(c1.y < 20, 'at the top of its own column');
 });
 
 test('a lost box waits while its place is taken', () => {
   const world = createWorld(parseLevel(pitLevel({ chars: [[1100, GROUND], [100, GROUND]], boxes: [box('b', 1250, 1600)] })));
-  const fell = untilOut(world, 'b', (t) => (world.chars[0].x < 1350 ? { c1: R } : {}));
-  run(world, 30, (t) => (find(world.chars, 'c1').x > 1250 ? { c1: L } : {}));
-  assert.equal(find(world.chars, 'c1').x, 1250, 'c1 stands on the box\'s place');
-  run(world, fell + BOX_RETURN_TICKS + 20 - world.tick, {});
-  assert.equal(has(world.boxes, 'b'), false);
-  run(world, 10, { c1: L });
-  assert.equal(has(world.boxes, 'b'), false, 'c1 now only touches the place');
+  untilOut(world, 'b', (t) => (world.chars[0].x < 1350 ? { c1: R } : {}));
+  // Setup only: c1 steps aside and c2 stands on the box's place before the box can come back.
+  Object.assign(find(world.chars, 'c1'), { x: 2400, y: 1600 });
+  Object.assign(find(world.chars, 'c2'), { x: 1250, y: 1600 });
+  run(world, 5, {});
+  assert.equal(has(world.boxes, 'b'), false, 'the place is taken, so the box waits');
+  Object.assign(find(world.chars, 'c2'), { x: 100, y: 1600 });
   run(world, 1, {});
   assert.deepEqual([find(world.boxes, 'b').x, find(world.boxes, 'b').y], [1250, 1600], 'back the tick after its place is clear');
 });

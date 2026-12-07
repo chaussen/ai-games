@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseLevel } from '../../src/shared/level.js';
 import { createWorld, step, snapshot, removeCharacter, resetWorld } from '../../src/shared/sim.js';
-import { makeLevel, run, assertSane, pitFloor, R, L, GROUND } from './helpers.js';
+import { makeLevel, run, assertSane, pitFloor, rect, R, L, GROUND } from './helpers.js';
 
 const DOOR = { x: 2000, y: 1500, w: 300, h: 200 };
 const LOW_KEY = { x: 800, y: 1620, w: 60, h: 60 };
@@ -53,12 +53,13 @@ test('one character away from the door: not finished', () => {
 
 test('a character still out: not finished; once it is gone for good, finished', () => {
   const data = makeLevel({
-    floor: false, solids: pitFloor(1400, 1700), bottom: 'open',
+    floor: false, solids: [...pitFloor(1400, 1700), rect('ceiling', 1400, 0, 300, 100)], bottom: 'open',
     chars: [[1800, GROUND], [1900, GROUND], [1300, GROUND]], key: { x: 2050, y: 1620, w: 60, h: 60 }, door: { ...DOOR },
   });
   const w = createWorld(parseLevel(data));
+  // The ceiling covers the top of the pit, so the fallen c3 stays out (D8: one tick otherwise).
   run(w, 50, (t) => (t < 10 ? { c3: R } : {}));
-  assert.ok(w.out.some((o) => o.id === 'c3'), 'c3 walked into the pit');
+  assert.ok(w.out.some((o) => o.id === 'c3'), 'c3 walked into the pit, and the ceiling keeps it out');
   run(w, 40, (t) => goTo(w, { c1: 2000, c2: 2150 }));
   assert.ok(w.chars.filter((c) => c.id !== 'c3').every(inDoor), 'c1 and c2 are at the door');
   assert.ok(w.out.some((o) => o.id === 'c3'), 'c3 is still out');

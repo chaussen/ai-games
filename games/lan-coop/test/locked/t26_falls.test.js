@@ -40,7 +40,8 @@ test('a character walking into the pit falls out on the tick it reaches the bott
   const before = log[log.indexOf(landed) - 1];
   assert.ok(has(before.open.chars, 'c1'), 'c1 is still in play the tick before');
   assert.equal(has(landed.open.chars, 'c1'), false, 'c1 is out on the tick it reaches the edge');
-  assert.deepEqual(landed.open.out, [{ id: 'c1', kind: 'char', back: landed.tick + FALL_RETURN_TICKS }]);
+  const x = landed.ground.chars.find((c) => c.id === 'c1').x;
+  assert.deepEqual(landed.open.out, [{ id: 'c1', kind: 'char', back: landed.tick + FALL_RETURN_TICKS, x }]);
   assert.ok(has(landed.open.chars, 'c2'), 'c2 is untouched');
 });
 
@@ -49,16 +50,8 @@ test('a box pushed into the pit falls out and waits for BOX_RETURN_TICKS', () =>
   const landed = log.find((e) => e.ground.boxes[0].y === 1700);
   assert.ok(landed);
   assert.equal(has(landed.open.boxes, 'b'), false);
-  assert.deepEqual(landed.open.out[0], { id: 'b', kind: 'box', back: landed.tick + BOX_RETURN_TICKS });
+  assert.deepEqual(landed.open.out[0], { id: 'b', kind: 'box', back: landed.tick + BOX_RETURN_TICKS, x: landed.ground.boxes[0].x });
 });
-
-/** c1 starts at the pit edge and walks in. */
-function walkIn() {
-  const world = createWorld(parseLevel(pitLevel({ chars: [[1300, GROUND], [100, GROUND]] })));
-  run(world, 15, { c1: R });
-  run(world, 60, {});
-  return world;
-}
 
 test('the bottom edge still stops bodies during the tick: nothing ever leaves the world', () => {
   const world = createWorld(parseLevel(pitLevel({ chars: [[1300, 0], [100, GROUND]] })));
@@ -79,17 +72,32 @@ test('characters fall before boxes, each in list order', () => {
   place(world.boxes[1], 1500);
   place(world.chars[1], 1600);
   place(world.boxes[0], 1800);
-  run(world, 100, {});
-  assert.deepEqual(world.out.map((o) => o.id), ['c1', 'c2', 'b1', 'b2']);
-  assert.equal(new Set(world.out.map((o) => o.back - (o.kind === 'char' ? FALL_RETURN_TICKS : BOX_RETURN_TICKS))).size, 1, 'all four fell on the same tick');
+  // D8: they are out for one tick only, so catch the tick where all four are out together.
+  let out = null;
+  for (let t = 0; t < 100 && out === null; t++) {
+    run(world, 1, {});
+    if (world.out.length === 4) out = world.out.map((o) => ({ ...o }));
+  }
+  assert.ok(out, 'all four fell on the same tick');
+  assert.deepEqual(out.map((o) => o.id), ['c1', 'c2', 'b1', 'b2']);
+  assert.equal(new Set(out.map((o) => o.back - (o.kind === 'char' ? FALL_RETURN_TICKS : BOX_RETURN_TICKS))).size, 1, 'all four fell on the same tick');
 });
 
-test('an out character takes no part: its keys are ignored', () => {
-  const world = walkIn();
-  assert.equal(has(world.chars, 'c1'), false);
-  const before = JSON.stringify(world.chars);
-  run(world, 10, { c1: { left: true, jump: true } });
-  assert.equal(JSON.stringify(world.chars), before);
+test('a fallen character is out for one tick, then comes back at the top of its own column', () => {
+  const world = createWorld(parseLevel(pitLevel({ chars: [[1300, GROUND], [100, GROUND]] })));
+  let column = null;
+  for (let t = 0; t < 200 && column === null; t++) {
+    run(world, 1, { c1: R });
+    if (world.out.length) column = world.out[0].x;
+  }
+  assert.ok(column !== null, 'c1 fell');
+  assert.equal(has(world.chars, 'c1'), false, 'out on the tick it fell');
+  run(world, 1, {});
+  const c1 = world.chars.find((c) => c.id === 'c1');
+  assert.ok(c1, 'back on the very next tick');
+  assert.equal(c1.x, column, 'the column it fell down');
+  assert.ok(c1.y < 20, 'at the top, one tick of falling');
+  assert.ok(c1.vy > 0, 'still falling');
 });
 
 test('a plate is released at once when the body on it falls, and its lift goes back', () => {
@@ -119,12 +127,20 @@ test('riders of a falling box fall too, without overlapping anything', () => {
   assert.deepEqual([...fallen].sort(), ['b', 'c2'], 'c1 pushes the box, with c2 on it, into the pit');
 });
 
-test('snapshot lists who is out and when they come back', () => {
-  const world = walkIn();
-  const shot = snapshot(world);
-  assert.deepEqual(shot.out, [{ id: 'c1', kind: 'char', back: world.out[0].back }]);
+test('snapshot lists who is out, the column it fell down and when it comes back', () => {
+  const world = createWorld(parseLevel(pitLevel({ chars: [[1300, GROUND], [100, GROUND]] })));
+  let shot = null;
+  for (let t = 0; t < 200 && shot === null; t++) {
+    run(world, 1, { c1: R });
+    if (world.out.length) shot = snapshot(world);
+  }
+  assert.ok(shot, 'c1 fell');
+  const entry = shot.out[0];
+  assert.deepEqual(shot.out, [{ id: 'c1', kind: 'char', back: world.tick + FALL_RETURN_TICKS, x: entry.x }]);
   shot.out[0].back = 0;
-  assert.notEqual(world.out[0].back, 0);
+  assert.notEqual(world.out[0].back, 0, 'the snapshot is a copy');
+  run(world, 1, {});
+  assert.equal(world.chars.find((c) => c.id === 'c1').x, entry.x, 'it comes back at the column it fell down');
 });
 
 test('falls are mirror images', () => {

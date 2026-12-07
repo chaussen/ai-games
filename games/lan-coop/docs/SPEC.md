@@ -115,7 +115,7 @@ Read only the sections your task card names.
 | `boxes` | `{id, x, y, w, h, weight, vy, grounded}` in level order |
 | `platforms` | `{id, x, y, w, h}` in level order (the rest is read from `level`) |
 | `plates` | `{id, x, y, w, h, pressed}` in level order |
-| `out` | **P3** (§14): bodies that fell, `{id, kind, back}` |
+| `out` | **P3** (§14): bodies that fell, `{id, kind, back, x}` |
 | `key` | **P3** (§15): `{x, y, w, h, carrier}` or `null` |
 | `finished` | **P3** (§15): `false`, or the tick the level was finished |
 
@@ -127,7 +127,7 @@ You may add more plain-data fields. A new world has `vy: 0`, `jumpWasDown: false
 |---|---|
 | `createWorld(level, {ids} = {})` | `level` comes from `parseLevel`. Default ids: `c1`…`c<minCharacters>`. Character `cN` starts at `level.spawns[N-1]`. Throws on: more ids than `maxCharacters`, a repeated id, or an id that is not `c1`…`c<maxCharacters>` |
 | `step(world, inputs = {})` | Advances exactly one tick. **Changes `world` and returns it.** `inputs` is `{ c1: {left, right, jump} }`. Only the value `true` counts. Missing or `null` means no keys. Left and right together mean stand still |
-| `snapshot(world)` | A **new** plain object: `{tick, chars:[{id,x,y,w,h,grounded}], boxes:[{id,x,y,w,h,weight}], platforms:[{id,x,y,w,h}], plates:[{id,x,y,w,h,pressed}], out:[{id,kind,back}], key:{x,y,w,h,carrier} or null, finished:<bool>}`. Exactly these keys (**P3** added the last three) |
+| `snapshot(world)` | A **new** plain object: `{tick, chars:[{id,x,y,w,h,grounded}], boxes:[{id,x,y,w,h,weight}], platforms:[{id,x,y,w,h}], plates:[{id,x,y,w,h,pressed}], out:[{id,kind,back,x}], key:{x,y,w,h,carrier} or null, finished:<bool>}`. Exactly these keys (**P3** added the last three) |
 | `addCharacter(world, id)` | Same id checks as `createWorld`; throws if present. Position: see below. Keeps `chars` sorted. Returns the new character |
 | `removeCharacter(world, id)` | Removes it. Returns `true`, or `false` if absent |
 | `resetWorld(world)` | Returns a **new** world from the same level with the same character ids |
@@ -431,7 +431,7 @@ The key and the door may overlap boxes, plates, spawns and each other. They are 
 | Function | P3 behaviour |
 |---|---|
 | `createWorld` | adds `out: []`, `key: {x, y, w, h, carrier: null}` (a copy of the level's key) or `null`, `finished: false` |
-| `snapshot` | adds `out: [{id, kind, back}]` (copies), `key: {x, y, w, h, carrier}` or `null`, `finished: world.finished !== false` |
+| `snapshot` | adds `out: [{id, kind, back, x}]` (copies), `key: {x, y, w, h, carrier}` or `null`, `finished: world.finished !== false` |
 | `allCharIds(world)` | **new export of `sim.js`**: ids of characters in play **and** out, sorted by number |
 | `addCharacter` | also throws if the id is in `out` |
 | `removeCharacter` | removes the id from `chars` **or** `out`; `true` if it was in either. If it carried the key, the key has no carrier at once (§15.1) |
@@ -440,7 +440,7 @@ The key and the door may overlap boxes, plates, spawns and each other. They are 
 ### §14.3 Falls (step 6b, first) (T26)
 
 - `bottom: "ground"` (or missing): nothing ever falls. The bottom edge is ground (§6.2).
-- `bottom: "open"`: during steps 2–6 the bottom edge **still** stops bodies like any edge, so no body ever leaves the world. Then in step 6b, every body with `y + h === level.height` falls out: characters first in list order, then boxes in list order. Each is removed from `chars` / `boxes` and appended to `out` as `{id, kind: "char", back: tick + FALL_RETURN_TICKS}` or `{id, kind: "box", back: tick + BOX_RETURN_TICKS}`.
+- `bottom: "open"`: during steps 2–6 the bottom edge **still** stops bodies like any edge, so no body ever leaves the world. Then in step 6b, every body with `y + h === level.height` falls out: characters first in list order, then boxes in list order. Each is removed from `chars` / `boxes` and appended to `out` as `{id, kind: "char", back: tick + FALL_RETURN_TICKS, x}` or `{id, kind: "box", back: tick + BOX_RETURN_TICKS, x}`, where `x` is the column it fell down (both constants are 0: D8).
 - If anything fell, recompute `grounded` and `pressed` before going on.
 - A body in `out` takes no part in anything: it does not block, support, push, ride or press plates, and the inputs for an out character are ignored. Riders of a body that fell just fall (gravity, §6.2).
 
@@ -450,10 +450,10 @@ Go through `out` in list order. For each entry with `back <= tick`:
 
 | Kind | Rule |
 |---|---|
-| `char` | Find a place with the **same rule as `addCharacter`** (§5): its own spawn, moving up 100 at a time while `y >= 0`, then the other spawns in list order; the place must not overlap a solid, platform, box or character. Found: a fresh character there (`vy 0`, `jumpWasDown false`, `coyote 0`, `buffer 0`), `chars` kept sorted, entry removed. Not found: the entry stays; try again next tick |
+| `char` | The top of the column it fell down: the entry's `x`, `y = 0`, still falling. That place must not overlap a solid, platform, box or character. Found: a fresh character there (`vy 0`, `jumpWasDown false`, `coyote 0`, `buffer 0`), `chars` kept sorted, entry removed; gravity then acts in step 2 of the same tick. Not found: the entry stays; try again next tick. A returned character does **not** go to a spawn: only `addCharacter` and `resetWorld` place characters at spawns (§5) |
 | `box` | Its own rect from `level.boxes`. If that rect overlaps no solid, platform, box or character: the box is back there with `vy 0`, `boxes` kept in level order, entry removed. Else the entry stays and waits |
 
-Put the placement code in **one** place (`world.js`) and use it from both `addCharacter` and returns. A jump key held while a character returns counts as a new press, as for any new character.
+Put the placement code in **one** place (`world.js`): `placeAtSpawn` for `addCharacter`, `placeAtTop` for returns. A jump key held while a character returns counts as a new press, as for any new character.
 
 ## §15 Key, door and finishing (T28–T29)
 
@@ -492,9 +492,9 @@ Additions to `render` (§8). Everything in §8 still holds.
 | Item | Rule |
 |---|---|
 | Protocol | `PROTOCOL_VERSION` is 2. `welcome.v` is `PROTOCOL_VERSION`. `state` is the snapshot (now with `out`, `key`, `finished`) plus `players` |
-| Session (amends §10) | "Existing characters" means `allCharIds(world)`: in play or out. `join` may take an unowned **out** character (it comes back on its timer). The `maxCharacters` check in `join`, the `minCharacters` check in `leave`, and the choice of a new `cN` all count `allCharIds` |
+| Session (amends §10) | "Existing characters" means `allCharIds(world)`: in play or out. `join` may take an unowned **out** character (it comes back at once, at the top of its own column). The `maxCharacters` check in `join`, the `minCharacters` check in `leave`, and the choice of a new `cN` all count `allCharIds` |
 | `server.js` (amends §12) | Level name from `process.env.LEVEL`, default `playground`. It must match `^[A-Za-z0-9_-]+$` and `levels/<name>.json` must exist; otherwise print one plain sentence containing the word `level` and the name given, set exit code 1, and do not listen. After listening, the printed lines also include `Level: <name>` |
 | Reset (**replaces** the R row of §13) | `RESET_KEY` keydown (not repeat) starts a **hold** at `window.performance.now()`. `keyup` of `RESET_KEY`, `blur`, or the page becoming hidden cancels it. In each frame: if a hold is running, has lasted at least `RESET_HOLD_MS`, and has not sent yet, call `sendReset()` once. Another reset needs a new press. `preventDefault()` for `RESET_KEY` as before |
-| HUD (adds to §13) | while a hold runs and has not sent: contains `Keep holding R`. `state.finished`: contains `Level complete`. Your id in `state.out`: contains `You fell — back in N s`, where `N = max(1, Math.ceil((back - tick) / 60))` from that entry and `state.tick` |
+| HUD (adds to §13) | while a hold runs and has not sent: contains `Keep holding R`. `state.finished`: contains `Level complete`. There is no fall text: a fallen character is out for one tick, so the HUD never names it (D8) |
 
 The local page keeps R as an instant reset (§8): it is one keyboard, so a stray R hurts nobody else.

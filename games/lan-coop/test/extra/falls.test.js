@@ -16,12 +16,13 @@ test('a character carrying two others walks into the pit: all three fall out, ne
   run(world, 5, {});
   assert.deepEqual(world.chars.map((c) => c.y), [GROUND, GROUND - 100, GROUND - 200], 'the column stands still first');
   // run() checks every tick that nothing overlaps and nothing leaves the world.
-  // Stop as soon as the column is gone: since T27 a fallen character comes back after FALL_RETURN_TICKS.
-  for (let t = 0; t < 150 && world.chars.length > 0; t++) run(world, 1, { c1: R });
-  assert.deepEqual(world.chars, []);
-  assert.deepEqual(world.out.map((o) => o.id).sort(), ['c1', 'c2', 'c3']);
-  assert.ok(world.out.every((o) => o.kind === 'char'));
-  assert.equal(world.out[0].id, 'c1', 'the bottom of the column reaches the edge first');
+  // D8: a fallen character is back on the next tick, so collect who falls out over the whole run.
+  const fallen = new Set();
+  for (let t = 0; t < 150; t++) {
+    run(world, 1, { c1: R });
+    for (const o of world.out) fallen.add(o.id);
+  }
+  assert.deepEqual([...fallen].sort(), ['c1', 'c2', 'c3'], 'the whole column falls out, bottom first');
 });
 
 test('a character on a moving lift steps off into the pit while the lift moves', () => {
@@ -37,7 +38,7 @@ test('a character on a moving lift steps off into the pit while the lift moves',
   assert.ok(world.platforms[0].y < 1660, 'the lift is rising');
   assert.equal(world.chars[0].y + 100, world.platforms[0].y, 'c1 rides the lift');
 
-  // Stop as soon as c1 is out: since T27 it comes back after FALL_RETURN_TICKS and could fall again.
+  // Stop as soon as c1 is out: D8 brings it back on the next tick, and it could fall again.
   let leftAt = null;
   for (let t = 0; t < 200 && has(world.chars, 'c1'); t++) run(world, 1, () => {
     const c1 = world.chars.find((c) => c.id === 'c1');

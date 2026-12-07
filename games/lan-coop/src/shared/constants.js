@@ -24,6 +24,6 @@ export const PROTOCOL_VERSION = 2;    // 2 since P3: state carries out, key, fin
 export const MAX_MESSAGE_CHARS = 1024;
 
 // Level events (stage P3, design 5.4)
-export const FALL_RETURN_TICKS = 120; // a fallen character comes back after 2 s
-export const BOX_RETURN_TICKS = 120;  // a lost box comes back after 2 s, once its place is clear
+export const FALL_RETURN_TICKS = 0;   // D8: a fallen character is out for one tick, then re-enters at the top
+export const BOX_RETURN_TICKS = 0;    // D8: a lost box comes back at once, once its place is clear
 export const RESET_HOLD_MS = 1000;    // LAN page: hold R this long to reset the level for everyone

@@ -216,16 +216,14 @@ test('page: letting go early, or losing focus, cancels the reset', () => {
   assert.equal(boot().window.key('keydown', 'KeyR').prevented, true, 'R never scrolls or types');
 });
 
-test('page: the HUD shows your fall countdown and the finish', () => {
+test('page: the HUD never counts a fall down, and shows the finish', () => {
   const { socket, hud, window } = boot();
   const base = pageState();
-  socket.serverSends({ ...base, tick: 100, chars: base.chars.filter((c) => c.id !== 'c2'), out: [{ id: 'c2', kind: 'char', back: 220 }] });
+  // A fallen character is out for one tick only (D8), so the HUD never names it.
+  socket.serverSends({ ...base, tick: 100, chars: base.chars.filter((c) => c.id !== 'c2'), out: [{ id: 'c2', kind: 'char', back: 100, x: 300 }] });
   window.frame();
-  assert.match(hud.textContent, /you fell.*back in 2 s/i);
-  socket.serverSends({ ...base, tick: 160, chars: base.chars.filter((c) => c.id !== 'c2'), out: [{ id: 'c2', kind: 'char', back: 220 }] });
-  assert.match(hud.textContent, /back in 1 s/i);
-  socket.serverSends({ ...base, tick: 400, out: [{ id: 'c1', kind: 'char', back: 500 }] });
-  assert.doesNotMatch(hud.textContent, /fell/i, 'someone else falling is not your countdown');
+  assert.doesNotMatch(hud.textContent, /fell/i);
+  assert.match(hud.textContent, /you are c2/i);
   socket.serverSends({ ...base, finished: true });
   assert.match(hud.textContent, /level complete/i);
   assert.match(hud.textContent, /c2/);

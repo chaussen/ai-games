@@ -96,7 +96,7 @@ export function snapshot(world) {
     boxes: world.boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, weight: b.weight })),
     platforms: world.platforms.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h })),
     plates: world.plates.map((p) => ({ id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, pressed: p.pressed })),
-    out: world.out.map((o) => ({ id: o.id, kind: o.kind, back: o.back })),
+    out: world.out.map((o) => ({ id: o.id, kind: o.kind, back: o.back, x: o.x })),
     key: world.key ? { x: world.key.x, y: world.key.y, w: world.key.w, h: world.key.h, carrier: world.key.carrier } : null,
     finished: world.finished !== false,
   };

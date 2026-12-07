@@ -131,7 +131,7 @@ export function placeTaken(world, rect) {
 }
 
 /**
- * SPEC 5 placement for character `id`, used by addCharacter and by returns (14.4):
+ * SPEC 5 placement for character `id`, used by addCharacter and by resetWorld:
  * its own spawn, moving up 100 at a time while y >= 0, then the other spawns in list order.
  * Returns {x, y} or null when there is no free place.
  */
@@ -144,4 +144,13 @@ export function placeAtSpawn(world, id, w, h) {
     for (let y = spawns[i].y; y >= 0; y -= U) if (!placeTaken(world, { x, y, w, h })) return { x, y };
   }
   return null;
+}
+
+/**
+ * SPEC 14.4 character return: the top of the column the character fell down, y = 0, still falling.
+ * Returns {x, y} or null while anything occupies that place (the caller waits a tick and asks again).
+ */
+export function placeAtTop(world, x, w, h) {
+  const rect = { x, y: 0, w, h };
+  return placeTaken(world, rect) ? null : { x, y: 0 };
 }
